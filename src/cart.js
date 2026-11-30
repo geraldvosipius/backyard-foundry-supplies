@@ -56,10 +56,11 @@
       if (!skus.length) { root.innerHTML = '<p>Your cart is empty.</p><p><a class="button" href="' + (document.querySelector('.brand') || {}).getAttribute('href') + '">Browse products</a></p>'; return; }
       var total = 0, rows = skus.map(function (s) {
         var it = data[s], q = c[s], t = lineTotal(it, q); total += t;
+        var live = window.bfsLiveStock && window.bfsLiveStock[s], cap = typeof live === 'number' ? live : it.stock;
         var saved = q * it.price - t;
         return '<tr><th scope="row"><a href="' + it.url + '">' + it.name + ', ' + it.size + '</a><br><span class="meta">' + money(it.price, cur) + ' each' + (it.multi ? ' · ' + it.multi.qty + ' for ' + money(it.multi.price, cur) : '') + '</span></th>' +
-          '<td><input type="number" min="0" max="' + (it.stock || 999) + '" value="' + q + '" data-sku="' + s + '" aria-label="Quantity of ' + it.name + ', ' + it.size + '"></td>' +
-          '<td>' + money(t, cur) + (saved > 0.004 ? '<br><span class="meta">You save ' + money(saved, cur) + '</span>' : '') + '</td>' +
+          '<td><input type="number" min="0" max="' + (cap == null ? 999 : cap) + '" value="' + q + '" data-sku="' + s + '" aria-label="Quantity of ' + it.name + ', ' + it.size + '"></td>' +
+          '<td>' + money(t, cur) + (saved > 0.004 ? '<br><span class="meta">You save ' + money(saved, cur) + '</span>' : '') + (cap != null && q > cap ? '<br><strong class="warn">Only ' + cap + ' left</strong>' : '') + '</td>' +
           '<td><button type="button" class="link" data-remove="' + s + '">Remove</button></td></tr>';
       }).join('');
       root.innerHTML = '<div class="table-wrap"><table><caption>Items in your cart</caption><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead><tbody>' + rows +
@@ -82,10 +83,23 @@
         msg.textContent = 'Opening secure checkout…';
         fetch(root.dataset.checkout, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: skus.map(function (s) { return { sku: s, qty: c[s] }; }) }) })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-          .then(function (res) { if (res.ok && res.j.url) location.href = res.j.url; else msg.textContent = res.j.error || 'Checkout is unavailable right now. Please email us your order.'; })
-          .catch(function () { msg.textContent = 'Checkout is unavailable right now. Please email us your order.'; });
+          .then(function (res) { if (res.ok && res.j.url) location.href = res.j.url; else fallback(res.j.error); })
+          .catch(function () { fallback(); });
         return;
       }
+      emailOrder(skus, c, total);
+    }
+    // If card checkout can't go ahead, say why and offer to send the order by email instead.
+    function fallback(why) {
+      var msg = document.getElementById('checkout-msg');
+      msg.textContent = (why || 'Checkout is unavailable right now.') + ' ';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'link'; b.textContent = 'Send this order by email instead';
+      b.addEventListener('click', function () { var c = load(); var skus = Object.keys(c).filter(function (s) { return data[s] && c[s] > 0; }); var t = 0; skus.forEach(function (s) { t += lineTotal(data[s], c[s]); }); emailOrder(skus, c, t); });
+      msg.appendChild(b);
+    }
+    function emailOrder(skus, c, total) {
+      var msg = document.getElementById('checkout-msg');
       var lines = skus.map(function (s) { var it = data[s]; return c[s] + ' × ' + it.name + ', ' + it.size + ' (SKU ' + s + ') = ' + money(lineTotal(it, c[s]), cur); });
       var body = 'Hello,\n\nI would like to order:\n\n' + lines.join('\n') + '\n\nSubtotal: ' + money(total, cur) + '\n\nShip to:\n\n\nThank you.';
       location.href = 'mailto:' + root.dataset.email + '?subject=' + encodeURIComponent('Order: ' + skus.length + ' item' + (skus.length > 1 ? 's' : '')) + '&body=' + encodeURIComponent(body);
@@ -95,7 +109,34 @@
     window.addEventListener('bfs-cart-refresh', render);
   }
 
-  function init() { updateCount(); initAdd(); initCart(); }
+  // Live stock from the shop service, when one is set up. Updates the counts on product pages and
+  // the limits in the cart, so nobody adds more than is on the shelf right now.
+  function liveStock(then) {
+    var meta = document.querySelector('meta[name="shop-api"]');
+    if (!meta || !window.fetch) return then && then();
+    fetch(meta.content.replace(/\/$/, '') + '/stock').then(function (r) { return r.ok ? r.json() : null; }).then(function (live) {
+      if (!live) return;
+      window.bfsLiveStock = live;
+      document.querySelectorAll('li.size-option[data-sku]').forEach(function (li) {
+        var n = live[li.dataset.sku];
+        if (typeof n !== 'number') return;
+        var el = li.querySelector('.size-stock');
+        if (el) el.textContent = n > 0 ? n + ' in stock' : 'Out of stock';
+        var form = li.querySelector('form.add-to-cart');
+        if (!form) return;
+        form.dataset.max = n;
+        form.qty.max = n;
+        form.querySelector('button').disabled = n <= 0;
+        form.qty.disabled = n <= 0;
+      });
+      if (then) then();
+    }).catch(function () {});
+  }
+
+  // Thank-you page: the order went through, so the cart starts fresh.
+  function initDone() { if (document.getElementById('order-done')) save({}); }
+
+  function init() { initDone(); updateCount(); initAdd(); initCart(); liveStock(function () { dispatchEvent(new Event('bfs-cart-refresh')); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.addEventListener('storage', function () { updateCount(); });
 })();

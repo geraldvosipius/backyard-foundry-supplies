@@ -1,0 +1,29 @@
+# Backyard Foundry Supplies shop service. Setup steps: worker/README.md.
+name = "bfs-shop"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bfs-shop"
+database_id = "PASTE-THE-ID-FROM-STEP-3"
+
+[vars]
+# The public shop. Prices are read from SITE_URL/catalog.json, and buyers return here after paying.
+SITE_URL = "https://backyardfoundrysupplies.com"
+# Other addresses allowed to start a checkout, comma separated.
+ALLOWED_ORIGINS = "https://www.backyardfoundrysupplies.com"
+# Stripe shipping rate ids (shr_...), comma separated, shown to the buyer at checkout.
+SHIPPING_RATES = ""
+# "true" once Stripe Tax is switched on in the Stripe dashboard.
+AUTOMATIC_TAX = "false"
+# Cloudflare Access, which guards /admin (step 7). Until both are filled in, /admin stays locked.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+
+# Secrets (never in this file): wrangler secret put STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET
+
+[triggers]
+# Hourly safety net for checkouts Stripe never reported back on.
+crons = ["17 * * * *"]

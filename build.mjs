@@ -144,6 +144,22 @@ function pictureHTML(im, { sizes = '(max-width: 40rem) 100vw, 28rem', eager = fa
   return im.webpSrcset ? `<picture><source type="image/webp" srcset="${im.webpSrcset}" sizes="${sizes}">${img}</picture>` : img;
 }
 
+// Live stock: when the shop service is set up (site.checkout.endpoint) and LIVE_STOCK=1 (set in the
+// deploy workflow), counts come from the service, which lowers them after each sale. Otherwise, or if
+// the service can't be reached, the counts in data/products are used.
+const API = (process.env.SHOP_API ?? site.checkout?.endpoint ?? '').replace(/\/$/, '');
+if (API && process.env.LIVE_STOCK === '1') {
+  try {
+    const res = await fetch(`${API}/stock`, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const live = await res.json();
+    let n = 0;
+    for (const p of products) for (const v of p.variants) if (Number.isInteger(live[v.sku])) { v.stock = Math.max(0, live[v.sku]); n++; }
+    console.log(`Live stock: ${n} sizes updated from ${API}/stock`);
+  } catch (e) {
+    console.warn(`Live stock unavailable (${e.message}); using counts from data/products.`);
+  }
+}
 for (const p of products) for (const v of p.variants) if (!v.availability) v.availability = v.stock === 0 ? 'OutOfStock' : 'InStock';
 // Condition: a product's own "condition" wins, then its category's. Schema stays NewCondition (unused stock).
 const conditionOf = (p) => p.condition ?? catById.get(p.category).condition ?? null;
@@ -277,7 +293,7 @@ ${image ? `<meta property="og:image" content="${abs(image.src)}">
 <link rel="stylesheet" href="/styles.css">
 <link rel="alternate" type="application/json" href="/catalog.json" title="Product catalog (JSON)">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
-<script src="/cart.js" defer></script>
+${API ? `<meta name="shop-api" content="${esc(API)}">\n` : ''}<script src="/cart.js" defer></script>
 <script type="application/ld+json">${ldJSON}</script>
 </head>
 <body>
@@ -522,9 +538,21 @@ emit('/cart/', page({
   description: 'Your cart at Backyard Foundry Supplies: review sizes and quantities, then check out.',
   h1: 'Your cart',
   crumbs: [home, { name: 'Cart', path: '/cart/' }],
-  body: `<div id="cart" data-email="${esc(site.email)}" data-checkout="${esc(site.checkout?.endpoint ?? '')}" data-currency="${esc(site.currency)}"><p>Loading your cart…</p></div>
+  body: `<div id="cart" data-email="${esc(site.email)}" data-checkout="${esc(API ? `${API}/checkout` : '')}" data-currency="${esc(site.currency)}"><p>Loading your cart…</p></div>
 <noscript><p>The cart needs JavaScript. You can also order by email: <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p></noscript>
 <script type="application/json" id="cart-data">${JSON.stringify(cartData).replace(/</g, '\\u003c')}</script>`,
+}).replace('<head>', '<head>\n<meta name="robots" content="noindex">'));
+
+// Thank-you page: Stripe returns buyers here after paying. It empties the cart.
+emit('/thanks/', page({
+  path: '/thanks/',
+  title: `Thank you for your order | ${site.name}`,
+  description: 'Order received at Backyard Foundry Supplies.',
+  h1: 'Thank you',
+  crumbs: [home, { name: 'Thank you', path: '/thanks/' }],
+  body: `<div id="order-done"><p class="lede">Your order is in. A receipt is on its way to your email.</p>
+<p>We pack and ship as soon as we can and will email you tracking. Questions about your order: <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
+<p><a class="button secondary" href="/">Back to the shop</a></p></div>`,
 }).replace('<head>', '<head>\n<meta name="robots" content="noindex">'));
 
 // Safety index
@@ -643,7 +671,7 @@ ${p.trademarkNotice ?? ''}
 
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.filter((pg) => pg.path !== '/cart/').map((pg) => `  <url><loc>${abs(pg.path)}</loc><lastmod>${pg.lastmod}</lastmod></url>`).join('\n')}
+${pages.filter((pg) => !['/cart/', '/thanks/'].includes(pg.path)).map((pg) => `  <url><loc>${abs(pg.path)}</loc><lastmod>${pg.lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 

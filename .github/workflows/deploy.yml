@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'  # refresh the published stock counts from the shop service
 
 permissions:
   contents: read
@@ -33,6 +35,7 @@ jobs:
       - run: node build.mjs
         env:
           SITE_URL: ${{ vars.SITE_URL }}  # empty means: use the url in data/site.json
+          LIVE_STOCK: '1'  # read live counts from the shop service, when one is set in data/site.json
       - run: node scripts/check.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

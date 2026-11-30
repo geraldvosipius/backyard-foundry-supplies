@@ -184,3 +184,6 @@ footer.site a:hover { color: var(--pop); }
 button.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 .button.secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Cart: a line asks for more than is left */
+.warn { color: #9b2c1f; font-weight: 600; }
