@@ -27,7 +27,11 @@
     "hazards": [],
     "precautions": [],
     "notes": null,
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "Thermotec (now makes ExoChem, Koremart and Thermotec sleeves)",
+      "url": "https://www.thermotecindustries.com/contact"
+    }
   },
   "variants": [
     {

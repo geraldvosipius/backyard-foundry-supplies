@@ -4,8 +4,8 @@
   "shortName": "EXACTCAST B50 insertable sleeve",
   "category": "riser-sleeves",
   "brand": "EXACTCAST",
-  "manufacturer": null,
-  "trademarkNotice": "EXACTCAST is a trademark of its respective owner.",
+  "manufacturer": "ASK Chemicals",
+  "trademarkNotice": "EXACTCAST is a trademark of ASK Chemicals.",
   "countryOfOrigin": null,
   "summary": "Insertable riser sleeves, B50 type, in three sizes.",
   "description": [
@@ -26,7 +26,11 @@
     "hazards": [],
     "precautions": [],
     "notes": null,
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "ASK Chemicals, maker of EXACTCAST",
+      "url": "https://www.ask-chemicals.com/foundry/risers-sleeves/product-finder"
+    }
   },
   "variants": [
     {

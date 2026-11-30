@@ -4,16 +4,18 @@
   "shortName": "Thermotec Type J sleeve",
   "category": "riser-sleeves",
   "brand": "Thermotec",
-  "manufacturer": null,
+  "manufacturer": "Thermotec, LLC",
   "trademarkNotice": "Thermotec is a trademark of its respective owner.",
   "countryOfOrigin": null,
-  "summary": "Thermotec Type J riser sleeves, straight and neck-down.",
+  "summary": "Thermotec Type J insulating riser sleeves, straight and neck-down.",
   "description": [
-    "Thermotec Type J riser sleeves for feeding castings in sand molds.",
+    "Thermotec Type J sleeves are economical, multi-purpose insulating riser sleeves for feeding castings in sand molds.",
     "Sizes are listed exactly as marked on the carton, in inches."
   ],
   "uses": [],
-  "common": {},
+  "common": {
+    "sleeveType": "Insulating"
+  },
   "variesBy": [
     "size"
   ],
@@ -24,7 +26,11 @@
     "hazards": [],
     "precautions": [],
     "notes": null,
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "Thermotec (now makes ExoChem, Koremart and Thermotec sleeves)",
+      "url": "https://www.thermotecindustries.com/contact"
+    }
   },
   "variants": [
     {
