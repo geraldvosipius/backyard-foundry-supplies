@@ -15,7 +15,8 @@ SITE_URL=https://your.domain node build.mjs      # build for the real domain
 
 - **Photos:** see [images/README.md](images/README.md). Each photo becomes responsive WebP plus a 1200px JPEG, with width and height set so pages don't jump while loading, alt text required, and schema.org `ImageObject` and social-card tags added.
 - **Payments:** give a priced size a `"buyUrl"` (for example a Stripe Payment Link) and its page shows a **Buy now** button. Sizes without one keep the email enquiry button. The build refuses a `buyUrl` without a `price`, so the price on the page always matches.
-- **Logo:** drop the file in `src/` and set `"logo": { "file": "logo.svg", "height": 48 }` in `data/site.json`. Until then the header shows the shop name as text.
+- **Logo:** drop the file in `src/` and set `"logo": { "file": "logo.svg", "height": 48 }` in `data/site.json`. Until then the header shows the shop name as text. The current logo is `src/logo.svg` (Crucible O, set in Barlow Condensed and converted to outlines). Its one-color masters are in `/logo/final/`.
+- **Colors:** cream and black, with one accent ("pop") used only on the logo flame, under buttons, and when you hover over, press, or tab to something. To change it, edit the `pop:start` and `popdark:start` blocks at the top of `src/styles.css`, and the flame color in `src/logo.svg` and `src/favicon.svg`.
 
 ## Hosting on GitHub Pages
 
