@@ -134,7 +134,7 @@
   }
 
   // Thank-you page: the order went through, so the cart starts fresh.
-  function initDone() { if (document.getElementById('order-done')) save({}); }
+  function initDone() { var el = document.getElementById('order-done'); if (el && !el.closest('[hidden]')) save({}); }
 
   function init() { initDone(); updateCount(); initAdd(); initCart(); liveStock(function () { dispatchEvent(new Event('bfs-cart-refresh')); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
