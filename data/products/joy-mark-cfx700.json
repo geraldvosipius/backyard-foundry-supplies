@@ -1,0 +1,67 @@
+{
+  "id": "joy-mark-cfx700",
+  "name": "Joy-Mark CFX700 riser sleeve",
+  "shortName": "Joy-Mark CFX700 sleeve",
+  "category": "riser-sleeves",
+  "brand": "Joy-Mark",
+  "manufacturer": null,
+  "trademarkNotice": "Joy-Mark is a trademark of its respective owner.",
+  "countryOfOrigin": null,
+  "summary": "Joy-Mark CFX700 riser sleeves, 12 inches tall, in three sizes.",
+  "description": [
+    "Joy-Mark CFX700 riser sleeves for feeding castings in sand molds.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {},
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "JM-CFX700-3.5x4.5x12",
+      "mpn": null,
+      "sizeLabel": "3.5 × 4.5 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 32,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "JM-CFX700-5x6x12",
+      "mpn": null,
+      "sizeLabel": "5 × 6 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 30,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "JM-CFX700-6x7x12",
+      "mpn": null,
+      "sizeLabel": "6 × 7 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 39,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    }
+  ]
+}

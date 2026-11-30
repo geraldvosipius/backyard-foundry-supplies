@@ -1,0 +1,49 @@
+{
+  "id": "koremart-cf77-straight",
+  "name": "Koremart CF77 insulating riser sleeve, straight",
+  "shortName": "Koremart CF77 straight sleeve",
+  "category": "riser-sleeves",
+  "brand": "Koremart",
+  "manufacturer": null,
+  "trademarkNotice": "Koremart is a trademark of its respective owner.",
+  "countryOfOrigin": null,
+  "summary": "Straight insulating riser sleeves, 3.5 × 12.",
+  "description": [
+    "Koremart CF77 straight sleeves are insulating riser sleeves that slow heat loss from the riser so it can keep feeding the casting.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {
+    "sleeveType": "Insulating",
+    "shape": "Straight"
+  },
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "KM-CF77-ST-3.5x12",
+      "mpn": null,
+      "sizeLabel": "3.5 × 12",
+      "attributes": {
+        "diameter": 3.5,
+        "height": 12
+      },
+      "pack": null,
+      "price": null,
+      "stock": 60,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    }
+  ]
+}

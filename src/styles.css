@@ -100,3 +100,5 @@ picture, picture img { display: block; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1rem; max-width: 46rem; }
 .thumb { display: block; margin: -.25rem -.25rem .75rem; }
 .thumb img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+
+.drawing.placeholder { display: grid; place-items: center; min-height: 12rem; color: var(--muted); font-size: .9rem; }

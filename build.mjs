@@ -66,13 +66,14 @@ const today = new Date().toISOString().slice(0, 10);
 const catPath = (c) => `/c/${c.id}/`;
 const productPath = (p) => `/p/${p.id}/`;
 // Size labels like "3.5 × 12.0" become "3-5x12". A variant can set its own "slug" to override.
-const variantSlug = (v) => v.slug ?? slug(String(v.sizeLabel ?? v.sku).replace(/\s*[×x]\s*/gi, 'x').replace(/\.0\b/g, ''));
+const variantSlug = (v) => v.slug ?? slug(String(v.sizeLabel ?? v.sku).replace(/\s*[×x]\s*/gi, 'x').replace(/\.0(?![0-9])/g, ''));
 const variantPath = (p, v) => `${productPath(p)}${variantSlug(v)}/`;
 
 const attrsOf = (p, v) => ({ ...(p.common ?? {}), ...(v?.attributes ?? {}) });
 const fmtAttr = (def, val) => (val == null ? '—' : def.unit ? `${val} ${def.unit}` : String(val));
 const variantTitle = (p, v) => `${p.name}, ${v.sizeLabel}${v.attributes?.diameter ? ' in' : ''}`;
-const packText = (v) => (v.pack ? `${v.pack.quantity} pieces per ${v.pack.unit}` : 'Single piece');
+const packText = (v) => (v.pack ? `${v.pack.quantity} pieces per ${v.pack.unit}` : null);
+const stockText = (v) => (site.showStock !== false && v.stock != null ? `${v.stock} piece${v.stock === 1 ? '' : 's'} in stock` : null);
 const priceText = (v) => (v.price != null ? `${money(v.price)} per ${v.pack?.unit ?? 'piece'}` : 'Price on request');
 // ---------- Photos ----------
 // Originals live in images/. Each is published as responsive WebP (480/960/1600 px wide) plus one
@@ -130,6 +131,7 @@ function pictureHTML(im, { sizes = '(max-width: 40rem) 100vw, 28rem', eager = fa
   return im.webpSrcset ? `<picture><source type="image/webp" srcset="${im.webpSrcset}" sizes="${sizes}">${img}</picture>` : img;
 }
 
+for (const p of products) for (const v of p.variants) if (!v.availability) v.availability = v.stock === 0 ? 'OutOfStock' : 'InStock';
 const availText = { InStock: 'In stock', OutOfStock: 'Out of stock', PreOrder: 'On order', LimitedAvailability: 'Limited stock' };
 
 const imageLD = (img) => {
@@ -153,6 +155,7 @@ function offerLD(p, v) {
     priceCurrency: site.currency,
     availability: `https://schema.org/${v.availability ?? 'InStock'}`,
     itemCondition: 'https://schema.org/NewCondition',
+    inventoryLevel: site.showStock !== false && v.stock != null ? { '@type': 'QuantitativeValue', value: v.stock, unitCode: 'H87' } : undefined,
     seller: { '@id': `${site.url}/#org` },
   };
 }
@@ -168,7 +171,7 @@ function variantLD(p, v) {
     sku: v.sku,
     mpn: v.mpn ?? undefined,
     gtin: v.gtin ?? undefined,
-    description: `${p.summary} Size ${v.sizeLabel}. ${packText(v)}.`,
+    description: [p.summary, `Size ${v.sizeLabel}.`, packText(v) && packText(v) + '.'].filter(Boolean).join(' '),
     brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined,
     manufacturer: p.manufacturer ? { '@type': 'Organization', name: p.manufacturer } : undefined,
     category: cat.name,
@@ -285,15 +288,22 @@ ${body}
 // ---------- Page bodies ----------
 function specTable(cat, rows, caption) {
   // rows: [{ p, v }]
-  const defs = cat.attributes;
+  // Only show columns that have a value somewhere in the table, so unknown specs don't fill it with dashes.
+  const has = (fn) => rows.some(({ p, v }) => fn(p, v) != null);
+  const defs = cat.attributes.filter((d) => has((p, v) => attrsOf(p, v)[d.key]));
+  const cols = [
+    ...(rows.length > 0 && new Set(rows.map(({ p }) => p.id)).size > 1 ? [{ label: 'Product', get: (p) => p.shortName ?? p.name }] : []),
+    ...defs.map((d) => ({ label: `${d.label}${d.unit ? ` (${d.unit})` : ''}`, get: (p, v) => attrsOf(p, v)[d.key] })),
+    { label: 'Pack', get: (p, v) => packText(v) },
+    { label: 'In stock', get: (p, v) => (site.showStock !== false ? v.stock : null) },
+    { label: 'Mfr. code', get: (p, v) => v.mpn },
+    { label: 'Price', get: (p, v) => priceText(v) },
+  ].filter((c) => has(c.get));
   return `<div class="table-wrap"><table>
 <caption>${esc(caption)}</caption>
-<thead><tr><th scope="col">Size</th>${defs.map((d) => `<th scope="col">${esc(d.label)}${d.unit ? ` (${d.unit})` : ''}</th>`).join('')}<th scope="col">Pack</th><th scope="col">Mfr. code</th><th scope="col">Price</th></tr></thead>
+<thead><tr><th scope="col">Size</th>${cols.map((c) => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead>
 <tbody>
-${rows.map(({ p, v }) => {
-  const a = attrsOf(p, v);
-  return `<tr><th scope="row"><a href="${variantPath(p, v)}">${esc(v.sizeLabel)}</a></th>${defs.map((d) => `<td>${esc(a[d.key] ?? '—')}</td>`).join('')}<td>${esc(packText(v))}</td><td>${esc(v.mpn ?? '—')}</td><td>${esc(priceText(v))}</td></tr>`;
-}).join('\n')}
+${rows.map(({ p, v }) => `<tr><th scope="row"><a href="${variantPath(p, v)}">${esc(v.sizeLabel)}</a></th>${cols.map((c) => `<td>${esc(c.get(p, v) ?? '—')}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div>`;
 }
 
@@ -302,7 +312,8 @@ function safetyBlock(p, headingLevel = 2) {
   if (!s) return '';
   const h = `h${headingLevel}`;
   return `<section class="safety" aria-labelledby="safety-${p.id}">
-<${h} id="safety-${p.id}">Safety: ${esc(s.signalWord ?? '')}</${h}>
+<${h} id="safety-${p.id}">Safety${s.signalWord ? `: ${esc(s.signalWord)}` : ''}</${h}>
+${!s.hazards?.length && !s.precautions?.length ? `<p>Hazard statements for this product are being confirmed from the manufacturer's label and safety data sheet. Until they are listed here, treat it like any refractory product: avoid breathing dust, wear gloves and eye protection, and ask us for the SDS.</p>` : ''}
 ${s.hazards?.length ? `<p><strong>Hazards.</strong></p><ul>${s.hazards.map((x) => `<li><strong>${esc(x.code)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
 ${s.precautions?.length ? `<p><strong>Precautions.</strong></p><ul>${s.precautions.map((x) => `<li><strong>${esc(x.code)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
 ${s.notes ? `<p>${esc(s.notes)}</p>` : ''}
@@ -409,8 +420,8 @@ ${safetyBlock(p)}
     const imgs = imagesFor(p, v).map((i) => imageCache.get(i.file));
     emit(variantPath(p, v), page({
       path: variantPath(p, v),
-      title: `${title} (${v.mpn ? 'code ' + v.mpn + ', ' : ''}${v.pack ? v.pack.quantity + '/' + v.pack.unit : 'each'}) | ${site.name}`,
-      description: `${p.shortName ?? p.name}, size ${v.sizeLabel}. ${packText(v)}. ${a.material ?? ''}. ${priceText(v)}.`.replace(/\.\s*\./g, '.'),
+      title: `${title}${[v.mpn && 'code ' + v.mpn, v.pack && v.pack.quantity + '/' + v.pack.unit].filter(Boolean).length ? ` (${[v.mpn && 'code ' + v.mpn, v.pack && v.pack.quantity + '/' + v.pack.unit].filter(Boolean).join(', ')})` : ''} | ${site.name}`,
+      description: [`${p.shortName ?? p.name}, size ${v.sizeLabel}.`, packText(v), stockText(v), a.material, priceText(v)].filter(Boolean).join('. ').replace(/\.\./g, '.') + '.',
       h1: title,
       crumbs: [...pCrumbs, { name: v.sizeLabel, path: variantPath(p, v) }],
       ld: [groupLD(p)].map((g) => ({ ...g, hasVariant: undefined })).concat([variantLD(p, v)]),
@@ -418,13 +429,15 @@ ${safetyBlock(p)}
       body: `<div class="product${imgs.length ? ' has-photo' : ''}">
 ${imgs.length
   ? `<div class="photos"><figure class="photo">${pictureHTML(imgs[0], { eager: true })}${imgs[0].caption ? `<figcaption>${esc(imgs[0].caption)}</figcaption>` : ''}</figure>${imgs.length > 1 ? `<div class="more">${imgs.slice(1).map((im) => `<figure><a href="${im.src}">${pictureHTML(im, { sizes: '8rem' })}</a></figure>`).join('')}</div>` : ''}</div>`
-  : `<figure class="drawing">${sleeveSVG(a)}<figcaption>Proportional drawing, not a photo.</figcaption></figure>`}
+  : a.diameter && a.height
+    ? `<figure class="drawing">${sleeveSVG(a)}<figcaption>Proportional drawing, not a photo.</figcaption></figure>`
+    : `<figure class="drawing placeholder"><p>Photo coming soon</p></figure>`}
 <div class="buy">
 <p class="lede">${esc(p.summary)}</p>
 <dl class="facts">
 <dt>Price</dt><dd>${esc(priceText(v))}</dd>
-<dt>Availability</dt><dd>${esc(availText[v.availability] ?? v.availability)}</dd>
-<dt>Pack</dt><dd>${esc(packText(v))}</dd>
+<dt>Availability</dt><dd>${esc(v.availability === 'InStock' && stockText(v) ? stockText(v) : availText[v.availability] ?? v.availability)}</dd>
+${packText(v) ? `<dt>Pack</dt><dd>${esc(packText(v))}</dd>` : ''}
 <dt>Our SKU</dt><dd><code>${esc(v.sku)}</code></dd>
 ${v.mpn ? `<dt>Manufacturer code</dt><dd><code>${esc(v.mpn)}</code></dd>` : ''}
 ${p.countryOfOrigin ? `<dt>Made in</dt><dd>${esc(p.countryOfOrigin === 'US' ? 'USA' : p.countryOfOrigin)}</dd>` : ''}
@@ -434,7 +447,7 @@ ${orderLink(p, v)}
 <h2>Specifications</h2>
 <div class="table-wrap"><table><caption>${esc(title)}: specifications</caption><tbody>
 <tr><th scope="row">Size (as marked)</th><td>${esc(v.sizeLabel)}</td></tr>
-${c.attributes.map((d) => `<tr><th scope="row">${esc(d.label)}</th><td>${esc(fmtAttr(d, a[d.key]))}</td></tr>`).join('')}
+${c.attributes.filter((d) => a[d.key] != null).map((d) => `<tr><th scope="row">${esc(d.label)}</th><td>${esc(fmtAttr(d, a[d.key]))}</td></tr>`).join('')}
 ${p.brand ? `<tr><th scope="row">Brand</th><td>${esc(p.brand)}</td></tr>` : ''}
 ${p.manufacturer ? `<tr><th scope="row">Manufacturer</th><td>${esc(p.manufacturer)}</td></tr>` : ''}
 </tbody></table></div>
@@ -494,6 +507,7 @@ const catalog = {
     countryOfOrigin: p.countryOfOrigin, summary: p.summary, uses: p.uses, attributes: p.common, safety: p.safety, trademarkNotice: p.trademarkNotice,
     variants: p.variants.map((v) => ({
       sku: v.sku, mpn: v.mpn, gtin: v.gtin, size: v.sizeLabel, url: abs(variantPath(p, v)), attributes: v.attributes, pack: v.pack,
+      stock: site.showStock !== false ? v.stock ?? null : undefined,
       price: v.price, priceText: priceText(v), availability: v.availability, buyUrl: v.buyUrl ?? null,
       images: imagesFor(p, v).map((i) => ({ url: abs(imageCache.get(i.file).src), alt: i.alt })),
     })),
@@ -504,7 +518,7 @@ writeFileSync(join(OUT, 'catalog.json'), JSON.stringify(catalog, null, 2));
 const variantLine = (p, v) => {
   const c = catById.get(p.category); const a = attrsOf(p, v);
   const specs = c.attributes.filter((d) => a[d.key] != null).map((d) => `${d.label}: ${fmtAttr(d, a[d.key])}`).join('; ');
-  return `- [${v.sizeLabel}](${abs(variantPath(p, v))}): SKU ${v.sku}${v.mpn ? `, manufacturer code ${v.mpn}` : ''}. ${packText(v)}. ${priceText(v)}. ${specs}.`;
+  return `- [${v.sizeLabel}](${abs(variantPath(p, v))}): SKU ${v.sku}${v.mpn ? `, manufacturer code ${v.mpn}` : ''}. ${[packText(v), stockText(v), priceText(v), specs].filter(Boolean).join('. ')}.`;
 };
 
 writeFileSync(join(OUT, 'llms.txt'), `# ${site.name}
@@ -550,7 +564,7 @@ ${p.description.join('\n\n')}
 ${p.uses?.length ? 'Typical uses:\n' + p.uses.map((u) => `- ${u}`).join('\n') + '\n\n' : ''}Sizes:
 ${p.variants.map((v) => variantLine(p, v)).join('\n')}
 
-Safety (${p.safety?.signalWord ?? 'see SDS'}): ${(p.safety?.hazards ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${(p.safety?.precautions ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${p.safety?.notes ?? ''} SDS: ${p.safety?.sdsUrl ?? 'on request from ' + site.email}.
+Safety (${p.safety?.signalWord ?? 'hazard statements being confirmed; see SDS'}): ${(p.safety?.hazards ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${(p.safety?.precautions ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${p.safety?.notes ?? ''} SDS: ${p.safety?.sdsUrl ?? 'on request from ' + site.email}.
 
 ${p.trademarkNotice ?? ''}
 `).join('\n')}`).join('\n')}`);

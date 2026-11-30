@@ -1,0 +1,82 @@
+{
+  "id": "joy-mark-cf300w",
+  "name": "Joy-Mark CF300W riser sleeve",
+  "shortName": "Joy-Mark CF300W sleeve",
+  "category": "riser-sleeves",
+  "brand": "Joy-Mark",
+  "manufacturer": null,
+  "trademarkNotice": "Joy-Mark is a trademark of its respective owner.",
+  "countryOfOrigin": null,
+  "summary": "Joy-Mark CF300W riser sleeves, one round size and three 12 inch sleeves.",
+  "description": [
+    "Joy-Mark CF300W riser sleeves for feeding castings in sand molds.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {},
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "JM-CF300W-R-4x2x6",
+      "mpn": null,
+      "sizeLabel": "Round 4 × 2 × 6",
+      "attributes": {
+        "shape": "Round"
+      },
+      "pack": null,
+      "price": null,
+      "stock": 32,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null,
+      "slug": "round-4x2x6"
+    },
+    {
+      "sku": "JM-CF300W-5.5x6.5x12",
+      "mpn": null,
+      "sizeLabel": "5.5 × 6.5 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 36,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "JM-CF300W-7x8x12",
+      "mpn": null,
+      "sizeLabel": "7 × 8 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 10,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "JM-CF300W-9x10x12",
+      "mpn": null,
+      "sizeLabel": "9 × 10 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 12,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    }
+  ]
+}

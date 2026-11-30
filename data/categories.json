@@ -9,11 +9,48 @@
       "Because a sleeved riser stays hot longer, it can usually be smaller than a bare sand riser. That means less metal to melt, less to cut off, and better yield from every pour."
     ],
     "attributes": [
-      { "key": "sleeveType", "label": "Sleeve type" },
-      { "key": "shape", "label": "Shape" },
-      { "key": "diameter", "label": "Nominal diameter", "unit": "in" },
-      { "key": "height", "label": "Height", "unit": "in" },
-      { "key": "material", "label": "Material" }
+      {
+        "key": "sleeveType",
+        "label": "Sleeve type"
+      },
+      {
+        "key": "shape",
+        "label": "Shape"
+      },
+      {
+        "key": "diameter",
+        "label": "Nominal diameter",
+        "unit": "in"
+      },
+      {
+        "key": "height",
+        "label": "Height",
+        "unit": "in"
+      },
+      {
+        "key": "material",
+        "label": "Material"
+      }
+    ]
+  },
+  {
+    "id": "pouring-bushings",
+    "name": "Pouring bushings",
+    "parent": null,
+    "summary": "Refractory bushings that line the top of the sprue, giving metal a clean, erosion-resistant way into the mold.",
+    "description": [
+      "A pouring bushing sits at the top of the sprue where the metal enters the mold. It protects the sand from the pouring stream, so less sand washes into the casting.",
+      "Sizes are listed as marked on the carton, in inches."
+    ],
+    "attributes": [
+      {
+        "key": "shape",
+        "label": "Shape"
+      },
+      {
+        "key": "material",
+        "label": "Material"
+      }
     ]
   }
 ]

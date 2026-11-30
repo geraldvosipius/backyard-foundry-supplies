@@ -1,0 +1,134 @@
+{
+  "id": "kalmin-77-neck-down",
+  "name": "KALMIN 77 insulating riser sleeve, round neck-down",
+  "shortName": "KALMIN 77 neck-down sleeve",
+  "category": "riser-sleeves",
+  "brand": "KALMIN",
+  "manufacturer": "Foseco",
+  "trademarkNotice": "KALMIN is a trademark of the Foseco Group of Companies.",
+  "countryOfOrigin": null,
+  "summary": "Round insulating riser sleeves with a narrowed neck for easy riser removal.",
+  "description": [
+    "KALMIN 77 round neck-down sleeves are insulating riser sleeves made from the same refractory ceramic fiber as KALMIN 77 tubes.",
+    "Neck-down sleeves narrow at the base, so the riser joins the casting through a smaller neck. The narrow neck makes the riser easier to knock off and leaves less to grind after the pour.",
+    "Sizes are listed exactly as marked on the carton, in inches. We are confirming which figure is which (top diameter, neck diameter, height) and will add them to the spec table."
+  ],
+  "uses": [
+    "Feeding castings where a small riser contact area makes knock-off and finishing easier"
+  ],
+  "common": {
+    "sleeveType": "Insulating",
+    "shape": "Round, neck-down",
+    "material": "Refractory ceramic fiber"
+  },
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": "Warning",
+    "pictograms": [
+      "GHS08"
+    ],
+    "hazards": [
+      {
+        "code": "H351",
+        "text": "Suspected of causing cancer."
+      }
+    ],
+    "precautions": [
+      {
+        "code": "P202",
+        "text": "Do not handle until all safety precautions have been read and understood."
+      },
+      {
+        "code": "P281",
+        "text": "Use personal protective equipment as required."
+      },
+      {
+        "code": "P308+P313",
+        "text": "IF exposed or concerned: Get medical advice/attention."
+      },
+      {
+        "code": "P501",
+        "text": "Dispose of contents and container in accordance with all local, regional, national and international regulations."
+      }
+    ],
+    "notes": "For industrial use only. Keep out of reach of children.",
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "K77-ND-2.5x1.1x6",
+      "mpn": null,
+      "sizeLabel": "2.5 × 1.1 × 6",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 268,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-ND-4x2x6",
+      "mpn": null,
+      "sizeLabel": "4.0 × 2.0 × 6",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 416,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-ND-6x10",
+      "mpn": null,
+      "sizeLabel": "6 × 10",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 72,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-ND-7x3.5x12",
+      "mpn": null,
+      "sizeLabel": "7.0 × 3.5 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 35,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-ND-8x4x12",
+      "mpn": null,
+      "sizeLabel": "8.0 × 4.0 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 40,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-ND-12x6x12",
+      "mpn": null,
+      "sizeLabel": "12.0 × 6.0 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 27,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    }
+  ]
+}

@@ -6,11 +6,11 @@
   "brand": "KALMIN",
   "manufacturer": "Foseco",
   "trademarkNotice": "KALMIN is a trademark of the Foseco Group of Companies.",
-  "countryOfOrigin": "US",
-  "summary": "Straight cylindrical insulating riser sleeves, sold in factory-sealed cartons.",
+  "countryOfOrigin": null,
+  "summary": "Straight cylindrical insulating riser sleeves in five diameters, all 12 inches tall.",
   "description": [
     "KALMIN 77 tube sleeves are insulating riser sleeves with a straight cylindrical shape. Placed around the riser in a sand mold, they slow heat loss from the feed metal so the riser stays liquid longer and can feed shrinkage in the casting.",
-    "We sell genuine manufacturer stock in the original, labelled cartons. Each size below lists its manufacturer product code so you can match it to your own records or drawings."
+    "We sell genuine manufacturer stock in the original, labelled cartons. Where we have the manufacturer's product code for a size, it is listed so you can match it to your own records or drawings."
   ],
   "uses": [
     "Feeding steel, iron and non-ferrous castings in sand molds",
@@ -22,10 +22,6 @@
     "shape": "Tube (straight cylinder)",
     "material": "Refractory ceramic fiber"
   },
-  "variesBy": [
-    "diameter",
-    "height"
-  ],
   "images": [],
   "safety": {
     "signalWord": "Warning",
@@ -61,23 +57,85 @@
   },
   "variants": [
     {
+      "sku": "K77-TUBE-2.5x12",
+      "mpn": null,
+      "sizeLabel": "2.5 × 12",
+      "attributes": {
+        "diameter": 2.5,
+        "height": 12
+      },
+      "pack": null,
+      "price": null,
+      "stock": 350,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-TUBE-3x12",
+      "mpn": null,
+      "sizeLabel": "3.0 × 12.0",
+      "attributes": {
+        "diameter": 3.0,
+        "height": 12
+      },
+      "pack": null,
+      "price": null,
+      "stock": 180,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
       "sku": "K77-TUBE-3.5x12",
       "mpn": "449340",
       "sizeLabel": "3.5 × 12.0",
       "attributes": {
         "diameter": 3.5,
-        "height": 12.0
+        "height": 12
       },
       "pack": {
         "quantity": 40,
         "unit": "carton"
       },
       "price": null,
-      "availability": "InStock",
+      "stock": 40,
       "gtin": null,
-      "weightLb": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-TUBE-5x12",
+      "mpn": null,
+      "sizeLabel": "5.0 × 12.0",
+      "attributes": {
+        "diameter": 5.0,
+        "height": 12
+      },
+      "pack": null,
+      "price": null,
+      "stock": 48,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "K77-TUBE-6x12",
+      "mpn": null,
+      "sizeLabel": "6 × 12",
+      "attributes": {
+        "diameter": 6,
+        "height": 12
+      },
+      "pack": null,
+      "price": null,
+      "stock": 25,
+      "gtin": null,
       "images": [],
       "buyUrl": null
     }
+  ],
+  "variesBy": [
+    "diameter"
   ]
 }

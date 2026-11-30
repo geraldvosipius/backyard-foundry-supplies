@@ -1,0 +1,58 @@
+{
+  "id": "thermotec-type-j",
+  "name": "Thermotec Type J riser sleeve",
+  "shortName": "Thermotec Type J sleeve",
+  "category": "riser-sleeves",
+  "brand": "Thermotec",
+  "manufacturer": null,
+  "trademarkNotice": "Thermotec is a trademark of its respective owner.",
+  "countryOfOrigin": null,
+  "summary": "Thermotec Type J riser sleeves, straight and neck-down.",
+  "description": [
+    "Thermotec Type J riser sleeves for feeding castings in sand molds.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {},
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "TT-J-4x12",
+      "mpn": null,
+      "sizeLabel": "4 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 100,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "TT-J-ND-5x2.5x10",
+      "mpn": null,
+      "sizeLabel": "5 × 2.5 × 10 ND",
+      "attributes": {
+        "shape": "Neck-down"
+      },
+      "pack": null,
+      "price": null,
+      "stock": 168,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null,
+      "slug": "5x2-5x10-nd"
+    }
+  ]
+}

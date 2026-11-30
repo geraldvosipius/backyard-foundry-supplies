@@ -1,0 +1,72 @@
+{
+  "id": "exochem-sleeves",
+  "name": "ExoChem riser sleeve",
+  "shortName": "ExoChem sleeve",
+  "category": "riser-sleeves",
+  "brand": "ExoChem",
+  "manufacturer": null,
+  "trademarkNotice": "ExoChem is a trademark of its respective owner.",
+  "countryOfOrigin": null,
+  "summary": "ExoChem riser sleeves: two straight 12 inch sizes, plus Type 1×8.",
+  "description": [
+    "ExoChem riser sleeves for feeding castings in sand molds.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {},
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "EXO-ST-4.5x12x0.5",
+      "mpn": null,
+      "sizeLabel": "4.5 × 12 × 0.5",
+      "attributes": {
+        "shape": "Straight"
+      },
+      "pack": null,
+      "price": null,
+      "stock": 28,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "EXO-ST-5.5x12x0.5",
+      "mpn": null,
+      "sizeLabel": "5.5 × 12 × 0.5",
+      "attributes": {
+        "shape": "Straight"
+      },
+      "pack": null,
+      "price": null,
+      "stock": 18,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "EXO-T-1x8",
+      "mpn": null,
+      "sizeLabel": "Type 1 × 8",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 150,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null,
+      "slug": "type-1x8"
+    }
+  ]
+}

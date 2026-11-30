@@ -1,0 +1,69 @@
+{
+  "id": "foseco-pouring-bushings",
+  "name": "Foseco pouring bushing, straight",
+  "shortName": "Foseco straight pouring bushing",
+  "category": "pouring-bushings",
+  "brand": "Foseco",
+  "manufacturer": "Foseco",
+  "trademarkNotice": "Foseco is a trademark of the Foseco Group of Companies.",
+  "countryOfOrigin": null,
+  "summary": "Straight pouring bushings, 12 inches long, in three sizes.",
+  "description": [
+    "Straight refractory pouring bushings that line the top of the sprue and protect the mold from the pouring stream.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {
+    "shape": "Straight"
+  },
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "FOS-PB-1.5x2.25x12",
+      "mpn": null,
+      "sizeLabel": "1.5 × 2.25 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 576,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "FOS-PB-2x2.75x12",
+      "mpn": null,
+      "sizeLabel": "2.0 × 2.75 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 200,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    },
+    {
+      "sku": "FOS-PB-3x4x12",
+      "mpn": null,
+      "sizeLabel": "3.0 × 4.0 × 12",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 180,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null
+    }
+  ]
+}

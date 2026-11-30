@@ -8,9 +8,13 @@
   "country": "US",
   "email": "hello@example.com",
   "resellerNotice": "Backyard Foundry Supplies is an independent reseller. We are not affiliated with, sponsored by, or endorsed by any manufacturer whose products we carry. Product and brand names are trademarks of their respective owners and are used only to identify the genuine products we sell.",
-  "logo": { "file": "logo.svg", "height": 56 },
+  "logo": {
+    "file": "logo.svg",
+    "height": 56
+  },
   "checkout": {
     "provider": null,
     "note": "Card checkout is handled securely by our payment provider; we never see your card number."
-  }
+  },
+  "showStock": true
 }

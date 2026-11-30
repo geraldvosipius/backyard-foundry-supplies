@@ -1,0 +1,72 @@
+{
+  "id": "exactcast-insertable-b50",
+  "name": "EXACTCAST insertable riser sleeve, B50",
+  "shortName": "EXACTCAST B50 insertable sleeve",
+  "category": "riser-sleeves",
+  "brand": "EXACTCAST",
+  "manufacturer": null,
+  "trademarkNotice": "EXACTCAST is a trademark of its respective owner.",
+  "countryOfOrigin": null,
+  "summary": "Insertable riser sleeves, B50 type, in three sizes.",
+  "description": [
+    "EXACTCAST B50 sleeves are insertable riser sleeves: they are placed into the mold after it is made, rather than molded in with the pattern.",
+    "Sizes are listed exactly as marked on the carton, in inches."
+  ],
+  "uses": [],
+  "common": {
+    "shape": "Insertable"
+  },
+  "variesBy": [
+    "size"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": null,
+    "pictograms": [],
+    "hazards": [],
+    "precautions": [],
+    "notes": null,
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "EXC-B50-3-4.5",
+      "mpn": null,
+      "sizeLabel": "3.0/4.5",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 180,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null,
+      "slug": "3-0-4-5"
+    },
+    {
+      "sku": "EXC-B50-5-7.5",
+      "mpn": null,
+      "sizeLabel": "5.0/7.5",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 310,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null,
+      "slug": "5-0-7-5"
+    },
+    {
+      "sku": "EXC-B50-6-9",
+      "mpn": null,
+      "sizeLabel": "6.0/9.0",
+      "attributes": {},
+      "pack": null,
+      "price": null,
+      "stock": 96,
+      "gtin": null,
+      "images": [],
+      "buyUrl": null,
+      "slug": "6-0-9-0"
+    }
+  ]
+}
