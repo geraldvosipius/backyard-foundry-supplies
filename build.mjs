@@ -75,7 +75,13 @@ const fmtAttr = (def, val) => (val == null ? '—' : def.unit ? `${val} ${def.un
 const variantTitle = (p, v) => `${p.name}, ${v.sizeLabel}${v.attributes?.diameter ? ' in' : ''}`;
 const packText = (v) => (v.pack ? `${v.pack.quantity} pieces per ${v.pack.unit}` : null);
 const stockText = (v) => (site.showStock !== false && v.stock != null ? `${v.stock} piece${v.stock === 1 ? '' : 's'} in stock` : null);
-const priceText = (v) => (v.price != null ? `${money(v.price)} per ${v.pack?.unit ?? 'piece'}` : 'Price on request');
+// Prices are per piece (or per v.priceUnit, e.g. "lb" for alloys sold by weight).
+const priceText = (v) => (v.price != null ? `${money(v.price)} ${v.priceUnit ? 'per ' + v.priceUnit : 'each'}` : 'Price on request');
+// Multi-pack discount (site.multiPack, e.g. 10 for 5% off), only for items sold by the piece.
+const mp = site.multiPack;
+const multiEach = (v) => (mp && v.price != null && !v.priceUnit ? Math.round(v.price * (1 - mp.discount) * 100) / 100 : null);
+const multiTotal = (v) => (multiEach(v) != null ? Math.round(multiEach(v) * mp.quantity * 100) / 100 : null);
+const multiText = (v) => (multiTotal(v) != null ? `${mp.quantity} for ${money(multiTotal(v))} (save ${Math.round(mp.discount * 100)}%)` : null);
 // ---------- Photos ----------
 // Originals live in images/. Each is published as responsive WebP (480/960/1600 px wide) plus one
 // 1200 px JPEG, which is what Google Shopping, social cards and schema.org get.
@@ -157,6 +163,10 @@ function offerLD(p, v) {
     url: abs(variantPath(p, v)),
     price: v.price.toFixed(2),
     priceCurrency: site.currency,
+    priceSpecification: multiEach(v) != null ? [
+      { '@type': 'UnitPriceSpecification', price: v.price.toFixed(2), priceCurrency: site.currency, referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'C62' } },
+      { '@type': 'UnitPriceSpecification', price: multiEach(v).toFixed(2), priceCurrency: site.currency, referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'C62' }, eligibleQuantity: { '@type': 'QuantitativeValue', minValue: mp.quantity, unitCode: 'C62' }, name: `Price each when buying ${mp.quantity}` },
+    ] : undefined,
     availability: `https://schema.org/${v.availability ?? 'InStock'}`,
     itemCondition: 'https://schema.org/NewCondition',
     inventoryLevel: site.showStock !== false && v.stock != null ? { '@type': 'QuantitativeValue', value: v.stock, unitCode: 'H87' } : undefined,
@@ -293,14 +303,17 @@ function specTable(cat, rows, caption) {
   // rows: [{ p, v }]
   // Only show columns that have a value somewhere in the table, so unknown specs don't fill it with dashes.
   const has = (fn) => rows.some(({ p, v }) => fn(p, v) != null);
-  const defs = cat.attributes.filter((d) => has((p, v) => attrsOf(p, v)[d.key]));
+  // ...and, when there are several rows, skip columns where every row says the same thing (the page says it already).
+  const varies = (fn) => rows.length < 2 || new Set(rows.map(({ p, v }) => String(fn(p, v)))).size > 1;
+  const defs = cat.attributes.filter((d) => has((p, v) => attrsOf(p, v)[d.key]) && varies((p, v) => attrsOf(p, v)[d.key]));
   const cols = [
     ...(rows.length > 0 && new Set(rows.map(({ p }) => p.id)).size > 1 ? [{ label: 'Product', get: (p) => p.shortName ?? p.name }] : []),
     ...defs.map((d) => ({ label: `${d.label}${d.unit ? ` (${d.unit})` : ''}`, get: (p, v) => attrsOf(p, v)[d.key] })),
-    { label: 'Pack', get: (p, v) => packText(v) },
     { label: 'In stock', get: (p, v) => (site.showStock !== false ? v.stock : null) },
+    { label: 'Price each', get: (p, v) => priceText(v).replace(/ each$/, '') },
+    { label: mp ? `${mp.quantity}-pack (${Math.round(mp.discount * 100)}% off)` : '', get: (p, v) => (multiTotal(v) != null ? money(multiTotal(v)) : null) },
+    { label: 'Pack', get: (p, v) => packText(v) },
     { label: 'Mfr. code', get: (p, v) => v.mpn },
-    { label: 'Price', get: (p, v) => priceText(v) },
   ].filter((c) => has(c.get));
   return `<div class="table-wrap"><table>
 <caption>${esc(caption)}</caption>
@@ -443,6 +456,7 @@ ${imgs.length
 <dl class="facts">
 ${conditionOf(p) ? `<dt>Condition</dt><dd>${esc(conditionOf(p).label)}</dd>` : ''}
 <dt>Price</dt><dd>${esc(priceText(v))}</dd>
+${multiText(v) ? `<dt>${mp.quantity}-pack</dt><dd>${esc(multiText(v))}</dd>` : ''}
 <dt>Availability</dt><dd>${esc(v.availability === 'InStock' && stockText(v) ? stockText(v) : availText[v.availability] ?? v.availability)}</dd>
 ${packText(v) ? `<dt>Pack</dt><dd>${esc(packText(v))}</dd>` : ''}
 <dt>Our SKU</dt><dd><code>${esc(v.sku)}</code></dd>
@@ -488,7 +502,7 @@ emit('/about/', page({
   body: `<p>${esc(site.description)}</p>
 ${site.team ? `<p>${esc(site.name)} comes to you from the team at <a href="${esc(site.team.url)}">${esc(site.team.name)}</a>.</p>` : ''}
 <h2>How ordering works</h2>
-<p>${products.some((p) => p.variants.some((v) => v.buyUrl)) ? `Sizes with a Buy button can be paid for online by card. ${esc(site.checkout?.note ?? '')} For anything else, or` : 'For now we take orders by email. For'} larger orders, tell us the SKU and how many cartons you need, and we'll reply with a total including shipping. Email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
+<p>${products.some((p) => p.variants.some((v) => v.buyUrl)) ? `Sizes with a Buy button can be paid for online by card. ${esc(site.checkout?.note ?? '')} For anything else, email us.` : 'For now we take orders by email.'} Prices are per piece${mp ? `, and buying ${mp.quantity} of a size saves ${Math.round(mp.discount * 100)}%` : ''}. Tell us the SKU and how many you need, and we'll reply with a total including shipping. Email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
 ${site.conditionNote ? `<h2>About our stock</h2>\n<p>${esc(site.conditionNote)}</p>` : ''}
 <h2>Independent reseller</h2>
 <p>${esc(site.resellerNotice)}</p>
@@ -518,7 +532,8 @@ const catalog = {
     variants: p.variants.map((v) => ({
       sku: v.sku, mpn: v.mpn, gtin: v.gtin, size: v.sizeLabel, url: abs(variantPath(p, v)), attributes: v.attributes, pack: v.pack,
       stock: site.showStock !== false ? v.stock ?? null : undefined,
-      price: v.price, priceText: priceText(v), availability: v.availability, buyUrl: v.buyUrl ?? null,
+      price: v.price, priceUnit: v.priceUnit ?? 'each', priceText: priceText(v),
+      multiPack: multiTotal(v) != null ? { quantity: mp.quantity, price: multiTotal(v), priceEach: multiEach(v) } : null, availability: v.availability, buyUrl: v.buyUrl ?? null,
       images: imagesFor(p, v).map((i) => ({ url: abs(imageCache.get(i.file).src), alt: i.alt })),
     })),
   })),
@@ -528,7 +543,7 @@ writeFileSync(join(OUT, 'catalog.json'), JSON.stringify(catalog, null, 2));
 const variantLine = (p, v) => {
   const c = catById.get(p.category); const a = attrsOf(p, v);
   const specs = c.attributes.filter((d) => a[d.key] != null).map((d) => `${d.label}: ${fmtAttr(d, a[d.key])}`).join('; ');
-  return `- [${v.sizeLabel}](${abs(variantPath(p, v))}): SKU ${v.sku}${v.mpn ? `, manufacturer code ${v.mpn}` : ''}. ${[packText(v), stockText(v), priceText(v), specs].filter(Boolean).join('. ')}.`;
+  return `- [${v.sizeLabel}](${abs(variantPath(p, v))}): SKU ${v.sku}${v.mpn ? `, manufacturer code ${v.mpn}` : ''}. ${[packText(v), stockText(v), priceText(v), multiText(v), specs].filter(Boolean).join('. ')}.`;
 };
 
 writeFileSync(join(OUT, 'llms.txt'), `# ${site.name}

@@ -39,7 +39,7 @@
       "sizeLabel": "4 × 12",
       "attributes": {},
       "pack": null,
-      "price": null,
+      "price": 6.99,
       "stock": 100,
       "gtin": null,
       "images": [],
@@ -53,7 +53,7 @@
         "shape": "Neck-down"
       },
       "pack": null,
-      "price": null,
+      "price": 7.49,
       "stock": 168,
       "gtin": null,
       "images": [],

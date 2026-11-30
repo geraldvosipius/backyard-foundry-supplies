@@ -39,7 +39,7 @@
         "shape": "Straight"
       },
       "pack": null,
-      "price": null,
+      "price": 7.99,
       "stock": 28,
       "gtin": null,
       "images": [],
@@ -53,7 +53,7 @@
         "shape": "Straight"
       },
       "pack": null,
-      "price": null,
+      "price": 9.99,
       "stock": 18,
       "gtin": null,
       "images": [],
@@ -65,7 +65,7 @@
       "sizeLabel": "Type 1 × 8",
       "attributes": {},
       "pack": null,
-      "price": null,
+      "price": 3.0,
       "stock": 150,
       "gtin": null,
       "images": [],
