@@ -16,31 +16,57 @@
     return Math.floor(q / item.multi.qty) * item.multi.price + (q % item.multi.qty) * item.price;
   }
 
-  // Product pages: "Add to cart" on each size.
+  // Product pages: pick a size from the dropdown, choose a quantity, Add to cart.
+  function chosen(form) { return form.sku ? form.sku.options[form.sku.selectedIndex] : null; }
+  function syncPicker(form) {
+    var opt = chosen(form);
+    if (!opt) return;
+    var max = Number(opt.dataset.max) || 0;
+    form.dataset.max = max;
+    form.qty.max = max;
+    if (Number(form.qty.value) > max && max > 0) form.qty.value = max;
+    var d = form.querySelector('.size-details');
+    if (d) d.textContent = opt.dataset.details || '';
+    form.querySelector('button[type=submit]').disabled = opt.disabled || max <= 0;
+    var msg = form.querySelector('.added');
+    if (msg) msg.textContent = '';
+  }
   function initAdd() {
     document.querySelectorAll('form.add-to-cart').forEach(function (form) {
+      if (form.sku) {
+        form.sku.addEventListener('change', function () {
+          syncPicker(form);
+          var opt = chosen(form);
+          if (opt && window.history && history.replaceState && /^\?|^$/.test(location.search) && location.protocol !== 'file:') history.replaceState(null, '', location.pathname + '?size=' + opt.dataset.slug);
+        });
+      }
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var sku = form.dataset.sku, max = Number(form.dataset.max) || 999;
+        var opt = chosen(form);
+        var sku = opt ? opt.value : form.dataset.sku, max = Number(form.dataset.max) || 999;
         var q = Math.max(1, Math.floor(Number(form.qty.value) || 1));
         var c = load();
         var next = Math.min(max, (c[sku] || 0) + q);
         var added = next - (c[sku] || 0);
         c[sku] = next; save(c);
         var msg = form.querySelector('.added');
-        if (msg) msg.textContent = added > 0 ? 'Added ' + added + '. ' + next + ' in cart.' : 'All ' + max + ' in stock are already in your cart.';
+        var name = opt ? opt.textContent.split(' · ')[0] + ': ' : '';
+        if (msg) msg.textContent = added > 0 ? name + 'added ' + added + '. ' + next + ' of this size in your cart.' : 'All ' + max + ' in stock are already in your cart.';
       });
     });
-    // ?size=… highlights that size.
+    // ?size=… picks that size in the dropdown.
     if (location.search) highlight(location.search);
   }
   function highlight(query) {
     var m = (query || '').match(/[?&]size=([^&]+)/);
-    document.querySelectorAll('.size-option.chosen').forEach(function (el) { el.classList.remove('chosen'); });
-    if (m) {
-      var el = document.getElementById('size-' + decodeURIComponent(m[1]));
-      if (el) { el.classList.add('chosen'); el.scrollIntoView({ block: 'center' }); }
-    }
+    if (!m) return;
+    var slug = decodeURIComponent(m[1]);
+    document.querySelectorAll('form.size-picker').forEach(function (form) {
+      for (var i = 0; i < form.sku.options.length; i++) {
+        var o = form.sku.options[i];
+        if (o.dataset.slug === slug && !o.closest('[hidden]')) { form.sku.selectedIndex = i; syncPicker(form); form.scrollIntoView({ block: 'center' }); }
+      }
+    });
   }
   window.bfsHighlightSize = highlight;
 
@@ -124,17 +150,22 @@
     fetch(meta.content.replace(/\/$/, '') + '/stock').then(function (r) { return r.ok ? r.json() : null; }).then(function (live) {
       if (!live) return;
       window.bfsLiveStock = live;
-      document.querySelectorAll('li.size-option[data-sku]').forEach(function (li) {
-        var n = live[li.dataset.sku];
-        if (typeof n !== 'number') return;
-        var el = li.querySelector('.size-stock');
-        if (el) el.textContent = n > 0 ? n + ' in stock' : 'Out of stock';
-        var form = li.querySelector('form.add-to-cart');
-        if (!form) return;
-        form.dataset.max = n;
-        form.qty.max = n;
-        form.querySelector('button').disabled = n <= 0;
-        form.qty.disabled = n <= 0;
+      var stockRe = /\d+ in stock|[Oo]ut of stock/;
+      document.querySelectorAll('form.size-picker').forEach(function (form) {
+        for (var i = 0; i < form.sku.options.length; i++) {
+          var o = form.sku.options[i], n = live[o.value];
+          if (typeof n !== 'number') continue;
+          var word = n > 0 ? n + ' in stock' : 'out of stock';
+          o.dataset.max = n;
+          if (stockRe.test(o.textContent)) o.textContent = o.textContent.replace(stockRe, word);
+          else if (n <= 0) o.textContent += ' · out of stock';
+          if (o.dataset.details) o.dataset.details = o.dataset.details.replace(stockRe, n > 0 ? word : 'Out of stock');
+          if (n <= 0) o.disabled = true;
+        }
+        if (chosen(form) && chosen(form).disabled) {
+          for (var j = 0; j < form.sku.options.length; j++) if (!form.sku.options[j].disabled) { form.sku.selectedIndex = j; break; }
+        }
+        syncPicker(form);
       });
       if (then) then();
     }).catch(function () {});

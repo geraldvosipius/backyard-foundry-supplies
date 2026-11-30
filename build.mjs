@@ -371,11 +371,10 @@ function orderLink(p, v) {
   return `<p><a class="button" href="${enquiryHref(p, v)}">Ask about ordering</a></p>`;
 }
 
-function productCard(p) {
-  const sizes = p.variants.map((v) => v.sizeLabel).join(', ');
-  const thumb = imagesFor(p, p.variants[0])[0];
-  return `<li class="card">${thumb ? `<a href="${productPath(p)}" tabindex="-1" aria-hidden="true" class="thumb">${pictureHTML(imageCache.get(thumb.file), { sizes: '20rem' })}</a>` : ''}<a href="${productPath(p)}"><span class="card-title">${esc(p.name)}</span></a>
-<p>${esc(p.summary)}</p><p class="meta">${p.variants.length} size${p.variants.length === 1 ? '' : 's'}: ${esc(sizes)}</p></li>`;
+function productLink(p) {
+  const priced = p.variants.filter((v) => v.price != null);
+  const from = priced.length ? Math.min(...priced.map((v) => v.price)) : null;
+  return `<li><a href="${productPath(p)}">${esc(p.name)}</a> <span class="meta">${p.variants.length} size${p.variants.length === 1 ? '' : 's'}${from != null ? `, ${priced.length > 1 ? 'from ' : ''}${esc(money(from))} each` : ''}</span></li>`;
 }
 
 // ---------- Write pages ----------
@@ -408,7 +407,7 @@ emit('/', page({
   body: `<p class="lede">${esc(site.tagline)}</p>
 <p>${esc(site.description)}</p>
 ${categories.map((c) => `<section aria-labelledby="h-${c.id}"><h2 id="h-${c.id}"><a href="${catPath(c)}">${esc(c.name)}</a></h2><p>${esc(c.summary)}</p>
-<ul class="cards">${products.filter((p) => p.category === c.id).map(productCard).join('')}</ul></section>`).join('\n')}`,
+<ul class="product-list">${products.filter((p) => p.category === c.id).map(productLink).join('')}</ul></section>`).join('\n')}`,
 }));
 
 // Category pages
@@ -426,34 +425,46 @@ for (const c of categories) {
       mainEntity: { '@type': 'ItemList', numberOfItems: ps.length, itemListElement: ps.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(productPath(p)), name: p.name })) },
     }],
     body: `${c.description.map((t) => `<p>${esc(t)}</p>`).join('')}
-<h2>Products</h2><ul class="cards">${ps.map(productCard).join('')}</ul>
+<h2>Products</h2><ul class="product-list">${ps.map(productLink).join('')}</ul>
 <h2>Every size at a glance</h2>
 ${specTable(c, rows, `All ${c.name.toLowerCase()} we stock, with dimensions and pack sizes`)}`,
   }));
 }
 
 // Product pages: one per product, with every size as an option you can add to the cart.
-function sizeOption(p, v, c, varyingDefs) {
-  const a = attrsOf(p, v);
-  const specs = [
-    ...varyingDefs.filter((d) => a[d.key] != null).map((d) => `${d.label}: ${fmtAttr(d, a[d.key])}`),
-    packText(v) && `Factory pack: ${packText(v)}`,
-    v.mpn && `Mfr. code ${v.mpn}`,
-    `SKU ${v.sku}`,
-  ].filter(Boolean);
-  const canBuy = v.price != null && v.availability !== 'OutOfStock' && (v.stock == null || v.stock > 0);
-  return `<li class="size-option" id="size-${variantSlug(v)}" data-sku="${esc(v.sku)}">
-<div class="size-name"><h3>${esc(v.sizeLabel)}</h3><p class="meta">${specs.map(esc).join(' · ')}</p></div>
-<div class="size-price">${v.price != null ? `<strong>${esc(money(v.price))}</strong> each${multiTotal(v) != null ? `<br><span class="meta">${mp.quantity} for ${esc(money(multiTotal(v)))}</span>` : ''}` : 'Price on request'}</div>
-<div class="size-stock">${esc(v.availability === 'InStock' && v.stock != null && site.showStock !== false ? `${v.stock} in stock` : availText[v.availability] ?? '')}</div>
-${canBuy
-  ? `<form class="add-to-cart" data-sku="${esc(v.sku)}" data-max="${v.stock ?? 999}">
-<label>Qty <input type="number" name="qty" value="1" min="1" max="${v.stock ?? 999}" inputmode="numeric"></label>
-<button type="submit" class="button">Add to cart</button>
-<span class="added" role="status" aria-live="polite"></span>
-</form>`
-  : `<p><a href="${enquiryHref(p, v)}">Ask about ordering</a></p>`}
-</li>`;
+// One size picker per product: a dropdown of sizes, a quantity and one Add to cart button.
+function sizePicker(p, varyingDefs) {
+  const canBuy = (v) => v.price != null && v.availability !== 'OutOfStock' && (v.stock == null || v.stock > 0);
+  const stockOf = (v) => (v.availability === 'InStock' && v.stock != null && site.showStock !== false ? `${v.stock} in stock` : availText[v.availability] ?? '');
+  const details = (v) => {
+    const a = attrsOf(p, v);
+    return [
+      v.price != null ? `${money(v.price)} each` : 'Price on request',
+      multiTotal(v) != null && `${mp.quantity} for ${money(multiTotal(v))}`,
+      stockOf(v),
+      ...varyingDefs.filter((d) => a[d.key] != null).map((d) => `${d.label}: ${fmtAttr(d, a[d.key])}`),
+      packText(v) && `Factory pack: ${packText(v)}`,
+      v.mpn && `Mfr. code ${v.mpn}`,
+      `SKU ${v.sku}`,
+    ].filter(Boolean).join(' · ');
+  };
+  const buyable = p.variants.filter(canBuy);
+  const first = buyable[0] ?? p.variants[0];
+  const options = p.variants.map((v) => {
+    const label = [v.sizeLabel, v.price != null ? `${money(v.price)} each` : 'price on request', canBuy(v) ? stockOf(v) : v.price != null ? 'out of stock' : null].filter(Boolean).join(' · ');
+    return `<option value="${esc(v.sku)}" data-slug="${esc(variantSlug(v))}" data-max="${v.stock ?? 999}" data-details="${esc(details(v))}"${canBuy(v) ? '' : ' disabled'}${v === first ? ' selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+  const unpriced = p.variants.filter((v) => v.price == null);
+  return `<form class="add-to-cart size-picker" data-max="${first.stock ?? 999}">
+<div class="picker-row">
+<label class="picker-size">Size <select name="sku">${options}</select></label>
+<label class="picker-qty">Qty <input type="number" name="qty" value="1" min="1" max="${first.stock ?? 999}" inputmode="numeric"></label>
+<button type="submit" class="button"${buyable.length ? '' : ' disabled'}>Add to cart</button>
+</div>
+<p class="meta size-details" aria-live="polite">${esc(details(first))}</p>
+<p class="added" role="status" aria-live="polite"></p>
+</form>
+${unpriced.length ? `<p class="small">Some sizes are priced on request: <a href="${enquiryHref(p, unpriced[0])}">email us</a>.</p>` : ''}`;
 }
 
 for (const p of products) {
@@ -498,11 +509,11 @@ ${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
 ${p.uses?.length ? `<h3>Typical uses</h3><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
 ${handlingHTML(p)}
 <h2 id="sizes">Choose a size</h2>
-${mp ? `<p class="small">Prices are per piece. Every ${mp.quantity} of the same size you buy gets ${Math.round(mp.discount * 100)}% off.</p>` : ''}
-<ul class="sizes">
-${p.variants.map((v) => sizeOption(p, v, c, varyingDefs)).join('\n')}
-</ul>
+${mp ? `<p class="small">Prices are per piece. Every ${mp.quantity} of the same size gets ${Math.round(mp.discount * 100)}% off.</p>` : ''}
+${sizePicker(p, varyingDefs)}
 <p class="cart-next"><a class="button secondary" href="/cart/">View cart</a></p>
+${p.variants.length > 1 ? `<details class="compare"><summary>Compare all ${p.variants.length} sizes</summary>
+${specTable(c, rows, `${p.name}: every size`)}</details>` : ''}
 ${p.trademarkNotice ? `<p class="small">${esc(p.trademarkNotice)}</p>` : ''}`,
   }));
 
