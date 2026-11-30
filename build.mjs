@@ -493,16 +493,16 @@ ${p.countryOfOrigin ? `<dt>Made in</dt><dd>${esc(p.countryOfOrigin === 'US' ? 'U
 </dl>
 ${conditionOf(p) ? `<p class="small">${esc(conditionOf(p).text)}</p>` : ''}
 </div></div>
+<h2>About this product</h2>
+${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
+${p.uses?.length ? `<h3>Typical uses</h3><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
+${handlingHTML(p)}
 <h2 id="sizes">Choose a size</h2>
 ${mp ? `<p class="small">Prices are per piece. Every ${mp.quantity} of the same size you buy gets ${Math.round(mp.discount * 100)}% off.</p>` : ''}
 <ul class="sizes">
 ${p.variants.map((v) => sizeOption(p, v, c, varyingDefs)).join('\n')}
 </ul>
 <p class="cart-next"><a class="button secondary" href="/cart/">View cart</a></p>
-<h2>About this product</h2>
-${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
-${p.uses?.length ? `<h3>Typical uses</h3><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
-${handlingHTML(p)}
 ${p.trademarkNotice ? `<p class="small">${esc(p.trademarkNotice)}</p>` : ''}`,
   }));
 
