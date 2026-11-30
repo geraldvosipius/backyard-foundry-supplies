@@ -43,6 +43,7 @@ for (const p of products) {
     for (const k of Object.keys(v.attributes ?? {})) if (!known.has(k)) errors.push(`${v.sku}: attribute "${k}" not defined on category ${cat.id}`);
     if (v.price != null && typeof v.price !== 'number') errors.push(`${v.sku}: price must be a number or null`);
     if (v.buyUrl && !/^https:\/\//.test(v.buyUrl)) errors.push(`${v.sku}: buyUrl must start with https://`);
+    if (v.buyUrlMulti && !/^https:\/\//.test(v.buyUrlMulti)) errors.push(`${v.sku}: buyUrlMulti must start with https://`);
     if (v.buyUrl && v.price == null) errors.push(`${v.sku}: has a buyUrl but no price; set the price shown on the site to match the payment link`);
   }
   for (const img of [...(p.images ?? []), ...(p.variants ?? []).flatMap((v) => v.images ?? [])]) {
@@ -343,7 +344,9 @@ const enquiryHref = (p, v) => `mailto:${esc(site.email)}?subject=${encodeURIComp
 // With a price and a payment link (e.g. a Stripe Payment Link): a Buy button. Otherwise: an email enquiry.
 function orderLink(p, v) {
   if (v.buyUrl && v.price != null && v.availability !== 'OutOfStock') {
-    return `<p><a class="button" href="${esc(v.buyUrl)}" rel="nofollow">Buy now, ${esc(priceText(v))}</a></p>
+    // The 10-pack button shows only while at least 10 are in stock.
+    const multi = v.buyUrlMulti && multiTotal(v) != null && (v.stock == null || v.stock >= mp.quantity);
+    return `<p class="buttons"><a class="button" href="${esc(v.buyUrl)}" rel="nofollow">Buy, ${esc(priceText(v))}</a>${multi ? ` <a class="button" href="${esc(v.buyUrlMulti)}" rel="nofollow">Buy ${mp.quantity}, ${esc(money(multiTotal(v)))}</a>` : ''}</p>
 <p class="small">${esc(site.checkout?.note ?? 'Secure card checkout.')} Questions first? <a href="${enquiryHref(p, v)}">Email us</a>.</p>`;
   }
   return `<p><a class="button" href="${enquiryHref(p, v)}">Ask about ordering</a></p>`;
@@ -533,7 +536,7 @@ const catalog = {
       sku: v.sku, mpn: v.mpn, gtin: v.gtin, size: v.sizeLabel, url: abs(variantPath(p, v)), attributes: v.attributes, pack: v.pack,
       stock: site.showStock !== false ? v.stock ?? null : undefined,
       price: v.price, priceUnit: v.priceUnit ?? 'each', priceText: priceText(v),
-      multiPack: multiTotal(v) != null ? { quantity: mp.quantity, price: multiTotal(v), priceEach: multiEach(v) } : null, availability: v.availability, buyUrl: v.buyUrl ?? null,
+      multiPack: multiTotal(v) != null ? { quantity: mp.quantity, price: multiTotal(v), priceEach: multiEach(v) } : null, availability: v.availability, buyUrl: v.buyUrl ?? null, buyUrlMulti: v.buyUrlMulti ?? null,
       images: imagesFor(p, v).map((i) => ({ url: abs(imageCache.get(i.file).src), alt: i.alt })),
     })),
   })),

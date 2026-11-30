@@ -23,6 +23,11 @@ SITE_URL=https://your.domain node build.mjs      # build for the real domain
 
 `.github/workflows/deploy.yml` builds, checks and publishes the site on every push to `main`. In the repository, set **Settings → Pages → Source** to **GitHub Actions**. For a custom domain, add it under Settings → Pages and set an Actions variable `SITE_URL` to `https://your.domain`. Free GitHub accounts can only publish Pages from a public repository; that's fine here, since nothing in it is secret.
 
+## Inventory and Stripe
+
+- **Stock counts live in `data/products/*.json` (`stock`).** That file is the one source of truth. After a sale, run `node scripts/sold.mjs <SKU> <quantity>`, edit the number on github.com, or ask Claude. The site redeploys in about a minute. At 0 the size shows "Out of stock" and hides its Buy buttons. Under 10 it hides the 10-pack button.
+- **Stripe Payment Links:** `scripts/stripe-links.mjs` makes a Product, an "each" price and a 10-pack price, plus two Payment Links, for every priced size. It writes `buyUrl` and `buyUrlMulti` into the data. Run it yourself with your own key, test mode first. The key is read from the environment and never saved.
+
 ## Adding things
 
 Everything lives in `data/`:
