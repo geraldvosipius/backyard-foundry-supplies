@@ -25,7 +25,8 @@ SITE_URL=https://your.domain node build.mjs      # build for the real domain
 
 ## Inventory and Stripe
 
-- **Stock counts live in `data/products/*.json` (`stock`).** That file is the one source of truth. After a sale, run `node scripts/sold.mjs <SKU> <quantity>`, edit the number on github.com, or ask Claude. The site redeploys in about a minute. At 0 the size shows "Out of stock" and hides its Buy buttons. Under 10 it hides the 10-pack button.
+- Before the shop service (`worker/`) is live, stock counts live in `data/products/*.json` (`stock`). After a sale, run `node scripts/sold.mjs <SKU> <quantity>`.
+- Once it is live, the service keeps the counts: sales lower them automatically, and the team adds or corrects stock at `/admin`. Setup: `worker/README.md`.
 
 ## Adding things
 
@@ -43,7 +44,7 @@ Prices are `null` until you set them. A null price shows "Price on request" and 
 
 | Output | For |
 |---|---|
-| `/`, `/c/<category>/`, `/p/<product>/`, `/p/<product>/<size>/` | People and search engines. Every size has its own page and URL, so "3.5 x 12 riser sleeve" can match a page exactly. |
+| `/`, `/c/<category>/`, `/p/<product>/` | People and search engines. Each product page has a size dropdown; `?size=<slug>` preselects a size, and old `/p/<product>/<size>/` links redirect there. |
 | JSON-LD on every page | `Organization`, `WebSite`, `BreadcrumbList`, `CollectionPage`, `ProductGroup` + `hasVariant` `Product`s with `sku`, `mpn`, size, material, `additionalProperty`, and `Offer` when priced. |
 | `/catalog.json` | AI agents and scripts: the whole catalog, including a handling note for each product. |
 | `/llms.txt`, `/llms-full.txt` | AI agents: a map of the site and the full catalog as Markdown. |
@@ -54,11 +55,6 @@ Prices are `null` until you set them. A null price shows "Price on request" and 
 
 We say we are an independent reseller once, quietly, on the About page (and in llms.txt and catalog.json for software agents). Product pages carry only a small line naming the trademark owner. Use brand names only as plain text to identify the genuine product. Don't use manufacturer logos or photos of their branded artwork, and don't add phrases like "official" or "authorized" unless you have a written agreement.
 
-## Still to do
+## Status and next steps
 
-- Real domain and email in `data/site.json`.
-- Prices, and confirm that "3.5 × 12.0" means 3.5 in diameter × 12 in height.
-- Product photos (see images/README.md).
-- Payment links, once a payment provider is chosen.
-- SDS links: put the PDF in `src/` (e.g. `src/sds-kalmin-77.pdf`) and set `"sdsUrl": "/sds-kalmin-77.pdf"`.
-- The rest of your sizes and shapes.
+See [HANDOFF.md](HANDOFF.md).
