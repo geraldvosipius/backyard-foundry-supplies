@@ -51,6 +51,7 @@ for (const p of products) {
   }
 }
 if (site.logo && !existsSync(join(ROOT, 'src', site.logo.file))) errors.push(`site.logo: src/${site.logo.file} not found`);
+if (site.logo?.headerFile && !existsSync(join(ROOT, 'src', site.logo.headerFile))) errors.push(`site.logo.headerFile: src/${site.logo.headerFile} not found`);
 if (errors.length) {
   console.error('Data errors:\n  ' + errors.join('\n  '));
   process.exit(1);
@@ -263,7 +264,7 @@ ${image ? `<meta property="og:image" content="${abs(image.src)}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
   <a class="brand" href="/">${site.logo
-    ? `<img src="/${esc(site.logo.file)}" alt="${esc(site.name)}" height="${site.logo.height ?? 48}" class="logo">`
+    ? `<img src="/${esc(site.logo.headerFile ?? site.logo.file)}" alt="${esc(site.name)}" height="${site.logo.height ?? 48}" class="logo">`
     : esc(site.name)}</a>
   <nav aria-label="Main"><ul>
     ${categories.map((c) => `<li><a href="${catPath(c)}">${esc(c.name)}</a></li>`).join('')}

@@ -10,6 +10,7 @@
   "resellerNotice": "Backyard Foundry Supplies is an independent reseller. We are not affiliated with, sponsored by, or endorsed by any manufacturer whose products we carry. Product and brand names are trademarks of their respective owners and are used only to identify the genuine products we sell.",
   "logo": {
     "file": "logo.svg",
+    "headerFile": "logo-on-dark.svg",
     "height": 56
   },
   "checkout": {

@@ -1,0 +1,25 @@
+{
+  "name": "Backyard Foundry Supplies",
+  "url": "https://backyardfoundrysupplies.com",
+  "tagline": "Riser sleeves and foundry consumables, sold by the carton, shipped from the US.",
+  "description": "An independent supplier of foundry consumables. Insulating riser sleeves in many sizes and shapes, with full spec tables and safety data for every item.",
+  "language": "en-US",
+  "currency": "USD",
+  "country": "US",
+  "email": "hello@example.com",
+  "resellerNotice": "Backyard Foundry Supplies is an independent reseller. We are not affiliated with, sponsored by, or endorsed by any manufacturer whose products we carry. Product and brand names are trademarks of their respective owners and are used only to identify the genuine products we sell.",
+  "logo": {
+    "file": "logo.svg",
+    "headerFile": "logo-on-dark.svg",
+    "height": 56
+  },
+  "checkout": {
+    "provider": null,
+    "note": "Card checkout is handled securely by our payment provider; we never see your card number."
+  },
+  "showStock": true,
+  "team": {
+    "name": "Augustine Solar",
+    "url": "https://augustine.solar/"
+  }
+}
