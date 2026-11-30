@@ -7,9 +7,9 @@
   --line: #dcd2c2;
   --panel: #fbf8f2;
   /* pop:start */
-  --pop: #e8661f;         /* molten orange: fills, underlines, rings */
-  --pop-ink: #1d1b19;     /* text on a pop fill */
-  --pop-text: #a6420e;    /* pop dark enough for small text on cream */
+  --pop: #e0a92a;
+  --pop-ink: #1d1b19;
+  --pop-text: #86600a;
   /* pop:end */
   --accent: var(--pop-text);
   --accent-ink: var(--paper);
@@ -21,7 +21,7 @@
   :root {
     --paper: #171513; --ink: #efe7da; --muted: #b3a99e; --line: #38322d; --panel: #211e1b;
     /* popdark:start */
-    --pop: #f2813f; --pop-ink: #171513; --pop-text: #f2925a;
+    --pop: #ecbd4a; --pop-ink: #171513; --pop-text: #ecc768;
     /* popdark:end */
     --warn-bg: #2b2416; --warn-line: #a8802f;
   }
