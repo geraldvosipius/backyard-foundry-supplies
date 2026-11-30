@@ -564,14 +564,12 @@ emit('/thanks/', page({
 emit('/about/', page({
   path: '/about/',
   title: `About ${site.name}`,
-  description: `Who we are, how ordering works, and the brands we carry.`,
+  description: `Who we are, our stock, and the brands we carry.`,
   h1: `About ${site.name}`,
   crumbs: [home, { name: 'About', path: '/about/' }],
   ld: [{ '@type': 'AboutPage', name: `About ${site.name}`, url: abs('/about/'), about: { '@id': `${site.url}/#org` } }],
   body: `<p>${esc(site.description)}</p>
 ${site.team ? `<p>${esc(site.name)} comes to you from the team at <a href="${esc(site.team.url)}">${esc(site.team.name)}</a>.</p>` : ''}
-<h2>How ordering works</h2>
-<p>Add the sizes you need to your cart. Prices are per piece${mp ? `, and every ${mp.quantity} of a size saves ${Math.round(mp.discount * 100)}%` : ''}. ${API ? `Pay by card at checkout, where shipping and any sales tax are added. ${esc(site.checkout?.note ?? '')}` : `For now the cart sends your order to us by email, and we reply with a total including shipping and any sales tax.`} Questions are welcome at <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
 ${site.conditionNote ? `<h2>About our stock</h2>\n<p>${esc(site.conditionNote)}</p>` : ''}
 <h2>The brands we carry</h2>
 <p>${esc(site.resellerNotice)}</p>
