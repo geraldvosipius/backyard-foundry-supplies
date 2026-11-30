@@ -11,6 +11,7 @@ const BASE = new URL((readFileSync(join(DIST, 'robots.txt'), 'utf8').match(/Site
 const resolves = (href) => { const p = href.split('#')[0].split('?')[0].replace(new RegExp('^' + BASE + '(?=/)'), ''); const f = join(DIST, p); return existsSync(p.endsWith('/') ? join(f, 'index.html') : f); };
 for (const f of files) {
   const html = readFileSync(f, 'utf8'); const name = '/' + relative(DIST, f);
+  if (html.includes('http-equiv="refresh"')) continue; // redirect stubs for old addresses
   if (!/<title>[^<]{10,}<\/title>/.test(html)) problems.push(`${name}: missing or short <title>`);
   if (!/<meta name="description" content="[^"]{30,}"/.test(html)) problems.push(`${name}: missing or short meta description`);
   if (!/<link rel="canonical"/.test(html)) problems.push(`${name}: no canonical`);

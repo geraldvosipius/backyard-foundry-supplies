@@ -163,3 +163,24 @@ footer.site a:hover { color: var(--pop); }
 .card:focus-within { outline: 3px solid var(--pop); outline-offset: 2px; }
 .condition { max-width: 42rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* Size options with Add to cart */
+.sizes { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .75rem; max-width: none; }
+.size-option { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.6fr); gap: .5rem 1.25rem; align-items: center;
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius, 10px); padding: 1rem 1.25rem; scroll-margin-top: 6rem; }
+.size-option.chosen { border-color: var(--pop, var(--accent)); box-shadow: inset 0 0 0 1px var(--pop, var(--accent)); }
+.size-option h3 { margin: 0; font-size: 1.25rem; }
+.size-option .meta { margin: .25rem 0 0; }
+.size-option p { margin: 0; }
+.size-price strong { font-size: 1.15rem; }
+.add-to-cart { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0; }
+.add-to-cart input { width: 4.5rem; padding: .45rem .5rem; font: inherit; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.add-to-cart .button { padding: .55rem 1rem; }
+.added { flex-basis: 100%; font-size: .85rem; color: var(--muted); min-height: 1.2em; }
+@media (max-width: 48rem) { .size-option { grid-template-columns: 1fr 1fr; } .size-name, .add-to-cart { grid-column: 1 / -1; } }
+.cart-count { display: inline-block; min-width: 1.4em; padding: 0 .35em; margin-left: .2em; border-radius: 999px; background: var(--pop, var(--accent)); color: var(--ink); font-size: .8em; text-align: center; }
+.cart-count[hidden] { display: none; }
+#cart input[type=number] { width: 4.5rem; padding: .4rem; font: inherit; }
+button.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.button.secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

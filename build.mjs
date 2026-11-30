@@ -69,7 +69,12 @@ const catPath = (c) => `/c/${c.id}/`;
 const productPath = (p) => `/p/${p.id}/`;
 // Size labels like "3.5 × 12.0" become "3-5x12". A variant can set its own "slug" to override.
 const variantSlug = (v) => v.slug ?? slug(String(v.sizeLabel ?? v.sku).replace(/\s*[×x]\s*/gi, 'x').replace(/\.0(?![0-9])/g, ''));
-const variantPath = (p, v) => `${productPath(p)}${variantSlug(v)}/`;
+// Each size is an option on its product's page; its own address is the product page with ?size=.
+const variantPath = (p, v) => `${productPath(p)}?size=${variantSlug(v)}`;
+// Old per-size pages (before sizes were merged into product pages) redirect here.
+const legacyVariantPath = (p, v) => `${productPath(p)}${variantSlug(v)}/`;
+// Line total with the multi-pack rule: every full pack of N gets the discount.
+const lineTotal = (v, q) => (multiTotal(v) != null ? Math.floor(q / mp.quantity) * multiTotal(v) + (q % mp.quantity) * v.price : q * v.price);
 
 const attrsOf = (p, v) => ({ ...(p.common ?? {}), ...(v?.attributes ?? {}) });
 const fmtAttr = (def, val) => (val == null ? '—' : def.unit ? `${val} ${def.unit}` : String(val));
@@ -272,6 +277,7 @@ ${image ? `<meta property="og:image" content="${abs(image.src)}">
 <link rel="stylesheet" href="/styles.css">
 <link rel="alternate" type="application/json" href="/catalog.json" title="Product catalog (JSON)">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script src="/cart.js" defer></script>
 <script type="application/ld+json">${ldJSON}</script>
 </head>
 <body>
@@ -283,6 +289,7 @@ ${image ? `<meta property="og:image" content="${abs(image.src)}">
   <nav aria-label="Main"><ul>
     ${categories.map((c) => `<li><a href="${catPath(c)}">${esc(c.name)}</a></li>`).join('')}
     <li><a href="/about/">About</a></li>
+    <li class="cart-link"><a href="/cart/">Cart <span class="cart-count" data-cart-count hidden></span></a></li>
   </ul></nav>
 </header>
 <main id="main">
@@ -413,75 +420,112 @@ ${specTable(c, rows, `All ${c.name.toLowerCase()} we stock, with dimensions and 
   }));
 }
 
-// Product family pages and variant pages
+// Product pages: one per product, with every size as an option you can add to the cart.
+function sizeOption(p, v, c, varyingDefs) {
+  const a = attrsOf(p, v);
+  const specs = [
+    ...varyingDefs.filter((d) => a[d.key] != null).map((d) => `${d.label}: ${fmtAttr(d, a[d.key])}`),
+    packText(v) && `Factory pack: ${packText(v)}`,
+    v.mpn && `Mfr. code ${v.mpn}`,
+    `SKU ${v.sku}`,
+  ].filter(Boolean);
+  const canBuy = v.price != null && v.availability !== 'OutOfStock' && (v.stock == null || v.stock > 0);
+  return `<li class="size-option" id="size-${variantSlug(v)}" data-sku="${esc(v.sku)}">
+<div class="size-name"><h3>${esc(v.sizeLabel)}</h3><p class="meta">${specs.map(esc).join(' · ')}</p></div>
+<div class="size-price">${v.price != null ? `<strong>${esc(money(v.price))}</strong> each${multiTotal(v) != null ? `<br><span class="meta">${mp.quantity} for ${esc(money(multiTotal(v)))}</span>` : ''}` : 'Price on request'}</div>
+<div class="size-stock">${esc(v.availability === 'InStock' && v.stock != null && site.showStock !== false ? `${v.stock} in stock` : availText[v.availability] ?? '')}</div>
+${canBuy
+  ? `<form class="add-to-cart" data-sku="${esc(v.sku)}" data-max="${v.stock ?? 999}">
+<label>Qty <input type="number" name="qty" value="1" min="1" max="${v.stock ?? 999}" inputmode="numeric"></label>
+<button type="submit" class="button">Add to cart</button>
+<span class="added" role="status" aria-live="polite"></span>
+</form>`
+  : `<p><a href="${enquiryHref(p, v)}">Ask about ordering</a></p>`}
+</li>`;
+}
+
 for (const p of products) {
   const c = catById.get(p.category);
   const pCrumbs = [home, { name: c.name, path: catPath(c) }, { name: p.name, path: productPath(p) }];
+  const rows = p.variants.map((v) => ({ p, v }));
+  const varies = (fn) => rows.length < 2 || new Set(rows.map(({ v }) => String(fn(v)))).size > 1;
+  const varyingDefs = c.attributes.filter((d) => varies((v) => attrsOf(p, v)[d.key]));
+  const sharedDefs = c.attributes.filter((d) => !varyingDefs.includes(d) && attrsOf(p, p.variants[0])[d.key] != null);
+  const imgs = (p.images ?? []).map((i) => imageCache.get(i.file));
+  const drawV = p.variants.find((v) => attrsOf(p, v).diameter && attrsOf(p, v).height);
+  const priced = p.variants.filter((v) => v.price != null);
+  const from = priced.length ? Math.min(...priced.map((v) => v.price)) : null;
   emit(productPath(p), page({
     path: productPath(p),
-    title: `${p.name}: all sizes | ${site.name}`,
-    description: `${p.summary} ${p.variants.length} size${p.variants.length === 1 ? '' : 's'} with full specs, pack quantities and safety data.`,
+    title: `${p.name}${p.variants.length > 1 ? `: ${p.variants.length} sizes` : `, ${p.variants[0].sizeLabel}`}${from != null ? ` from ${money(from)}` : ''} | ${site.name}`,
+    description: [p.summary, `Sizes: ${p.variants.map((v) => v.sizeLabel).join(', ')}.`, from != null ? `From ${money(from)} each${mp ? `, ${Math.round(mp.discount * 100)}% off in tens` : ''}.` : null, conditionOf(p) ? `${conditionOf(p).label}.` : null].filter(Boolean).join(' '),
     h1: p.name,
     crumbs: pCrumbs,
     ld: [groupLD(p)],
-    image: p.images?.[0] ? imageCache.get(p.images[0].file) : null,
-    body: `${p.images?.length ? `<div class="gallery">${p.images.map((i, n) => `<figure>${pictureHTML(imageCache.get(i.file), { eager: n === 0 })}${i.caption ? `<figcaption>${esc(i.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
-<p class="lede">${esc(p.summary)}</p>
-${conditionHTML(p)}
-${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
-${p.uses?.length ? `<h2>Typical uses</h2><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
-<h2>Sizes and specifications</h2>
-${specTable(c, p.variants.map((v) => ({ p, v })), `${p.name}: sizes we stock`)}
-${safetyBlock(p)}
-<p class="small">${esc(p.trademarkNotice ?? '')} ${esc(site.name)} is an independent reseller and is not affiliated with ${esc(p.manufacturer ?? 'the manufacturer')}.</p>`,
-  }));
-
-  for (const v of p.variants) {
-    const a = attrsOf(p, v);
-    const title = variantTitle(p, v);
-    const imgs = imagesFor(p, v).map((i) => imageCache.get(i.file));
-    emit(variantPath(p, v), page({
-      path: variantPath(p, v),
-      title: `${title}${[v.mpn && 'code ' + v.mpn, v.pack && v.pack.quantity + '/' + v.pack.unit].filter(Boolean).length ? ` (${[v.mpn && 'code ' + v.mpn, v.pack && v.pack.quantity + '/' + v.pack.unit].filter(Boolean).join(', ')})` : ''} | ${site.name}`,
-      description: [`${p.shortName ?? p.name}, size ${v.sizeLabel}.`, packText(v), stockText(v), a.material, priceText(v)].filter(Boolean).join('. ').replace(/\.\./g, '.') + '.',
-      h1: title,
-      crumbs: [...pCrumbs, { name: v.sizeLabel, path: variantPath(p, v) }],
-      ld: [groupLD(p)].map((g) => ({ ...g, hasVariant: undefined })).concat([variantLD(p, v)]),
-      image: imgs[0] ?? null,
-      body: `<div class="product${imgs.length ? ' has-photo' : ''}">
+    image: imgs[0] ?? null,
+    body: `<div class="product${imgs.length ? ' has-photo' : ''}">
 ${imgs.length
   ? `<div class="photos"><figure class="photo">${pictureHTML(imgs[0], { eager: true })}${imgs[0].caption ? `<figcaption>${esc(imgs[0].caption)}</figcaption>` : ''}</figure>${imgs.length > 1 ? `<div class="more">${imgs.slice(1).map((im) => `<figure><a href="${im.src}">${pictureHTML(im, { sizes: '8rem' })}</a></figure>`).join('')}</div>` : ''}</div>`
-  : a.diameter && a.height
-    ? `<figure class="drawing">${sleeveSVG(a)}<figcaption>Proportional drawing, not a photo.</figcaption></figure>`
+  : drawV
+    ? `<figure class="drawing">${sleeveSVG(attrsOf(p, drawV))}<figcaption>Proportional drawing, not a photo.</figcaption></figure>`
     : `<figure class="drawing placeholder"><p>Photo coming soon</p></figure>`}
 <div class="buy">
 <p class="lede">${esc(p.summary)}</p>
 <dl class="facts">
 ${conditionOf(p) ? `<dt>Condition</dt><dd>${esc(conditionOf(p).label)}</dd>` : ''}
-<dt>Price</dt><dd>${esc(priceText(v))}</dd>
-${multiText(v) ? `<dt>${mp.quantity}-pack</dt><dd>${esc(multiText(v))}</dd>` : ''}
-<dt>Availability</dt><dd>${esc(v.availability === 'InStock' && stockText(v) ? stockText(v) : availText[v.availability] ?? v.availability)}</dd>
-${packText(v) ? `<dt>Pack</dt><dd>${esc(packText(v))}</dd>` : ''}
-<dt>Our SKU</dt><dd><code>${esc(v.sku)}</code></dd>
-${v.mpn ? `<dt>Manufacturer code</dt><dd><code>${esc(v.mpn)}</code></dd>` : ''}
+${from != null ? `<dt>Price</dt><dd>From ${esc(money(from))} each${mp ? `; ${Math.round(mp.discount * 100)}% off every ${mp.quantity}` : ''}</dd>` : ''}
+${sharedDefs.map((d) => `<dt>${esc(d.label)}</dt><dd>${esc(fmtAttr(d, attrsOf(p, p.variants[0])[d.key]))}</dd>`).join('')}
+${p.brand ? `<dt>Brand</dt><dd>${esc(p.brand)}</dd>` : ''}
+${p.manufacturer ? `<dt>Manufacturer</dt><dd>${esc(p.manufacturer)}</dd>` : ''}
 ${p.countryOfOrigin ? `<dt>Made in</dt><dd>${esc(p.countryOfOrigin === 'US' ? 'USA' : p.countryOfOrigin)}</dd>` : ''}
 </dl>
 ${conditionOf(p) ? `<p class="small">${esc(conditionOf(p).text)}</p>` : ''}
-${orderLink(p, v)}
 </div></div>
-<h2>Specifications</h2>
-<div class="table-wrap"><table><caption>${esc(title)}: specifications</caption><tbody>
-<tr><th scope="row">Size (as marked)</th><td>${esc(v.sizeLabel)}</td></tr>
-${c.attributes.filter((d) => a[d.key] != null).map((d) => `<tr><th scope="row">${esc(d.label)}</th><td>${esc(fmtAttr(d, a[d.key]))}</td></tr>`).join('')}
-${p.brand ? `<tr><th scope="row">Brand</th><td>${esc(p.brand)}</td></tr>` : ''}
-${p.manufacturer ? `<tr><th scope="row">Manufacturer</th><td>${esc(p.manufacturer)}</td></tr>` : ''}
-</tbody></table></div>
-${p.variants.length > 1 ? `<h2>Other sizes</h2><ul>${p.variants.filter((o) => o !== v).map((o) => `<li><a href="${variantPath(p, o)}">${esc(o.sizeLabel)}</a></li>`).join('')}</ul>` : `<p><a href="${productPath(p)}">See all sizes of ${esc(p.shortName ?? p.name)}</a></p>`}
+<h2 id="sizes">Choose a size</h2>
+${mp ? `<p class="small">Prices are per piece. Every ${mp.quantity} of the same size you buy gets ${Math.round(mp.discount * 100)}% off.</p>` : ''}
+<ul class="sizes">
+${p.variants.map((v) => sizeOption(p, v, c, varyingDefs)).join('\n')}
+</ul>
+<p class="cart-next"><a class="button secondary" href="/cart/">View cart</a></p>
+<h2>About this product</h2>
+${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
+${p.uses?.length ? `<h3>Typical uses</h3><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
 ${safetyBlock(p)}
 <p class="small">${esc(p.trademarkNotice ?? '')} ${esc(site.name)} is an independent reseller and is not affiliated with ${esc(p.manufacturer ?? 'the manufacturer')}.</p>`,
-    }));
+  }));
+
+  // Old per-size addresses keep working: they forward to the size on the product page.
+  for (const v of p.variants) {
+    const to = variantPath(p, v);
+    const file = join(OUT, legacyVariantPath(p, v), 'index.html');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, withBase(`<!doctype html>
+<html lang="${site.language}"><head><meta charset="utf-8">
+<title>${esc(variantTitle(p, v))}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${abs(productPath(p))}">
+<meta http-equiv="refresh" content="0; url=${to}">
+<script>location.replace(${JSON.stringify(BASE + to)})</script>
+</head><body><p>This size now lives on the <a href="${to}">${esc(p.name)}</a> page.</p></body></html>
+`));
   }
 }
+
+// Cart page. The cart lives in the browser; the price list is embedded so the page works anywhere.
+const cartData = Object.fromEntries(products.flatMap((p) => p.variants.filter((v) => v.price != null).map((v) => [v.sku, {
+  name: p.shortName ?? p.name, size: v.sizeLabel, url: variantPath(p, v), price: v.price, stock: v.stock ?? null,
+  multi: multiTotal(v) != null ? { qty: mp.quantity, price: multiTotal(v) } : null,
+}])));
+emit('/cart/', page({
+  path: '/cart/',
+  title: `Your cart | ${site.name}`,
+  description: 'Your cart at Backyard Foundry Supplies: review sizes and quantities, then check out.',
+  h1: 'Your cart',
+  crumbs: [home, { name: 'Cart', path: '/cart/' }],
+  body: `<div id="cart" data-email="${esc(site.email)}" data-checkout="${esc(site.checkout?.endpoint ?? '')}" data-currency="${esc(site.currency)}"><p>Loading your cart…</p></div>
+<noscript><p>The cart needs JavaScript. You can also order by email: <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p></noscript>
+<script type="application/json" id="cart-data">${JSON.stringify(cartData).replace(/</g, '\\u003c')}</script>`,
+}).replace('<head>', '<head>\n<meta name="robots" content="noindex">'));
 
 // Safety index
 emit('/safety/', page({
@@ -599,7 +643,7 @@ ${p.trademarkNotice ?? ''}
 
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((pg) => `  <url><loc>${abs(pg.path)}</loc><lastmod>${pg.lastmod}</lastmod></url>`).join('\n')}
+${pages.filter((pg) => pg.path !== '/cart/').map((pg) => `  <url><loc>${abs(pg.path)}</loc><lastmod>${pg.lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 
