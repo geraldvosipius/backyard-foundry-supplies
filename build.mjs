@@ -314,7 +314,7 @@ ${crumbHTML}
 ${body}
 </main>
 <footer class="site">
-  <p><a href="/safety/">Safety data sheets</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="/catalog.json">Catalog JSON</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+  <p><a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="/catalog.json">Catalog JSON</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
 </footer>
 </body>
 </html>
@@ -346,21 +346,18 @@ ${rows.map(({ p, v }) => `<tr><th scope="row"><a href="${variantPath(p, v)}">${e
 </tbody></table></div>`;
 }
 
-function safetyBlock(p, headingLevel = 2) {
-  const s = p.safety;
-  if (!s) return '';
-  const h = `h${headingLevel}`;
-  return `<section class="safety" aria-labelledby="safety-${p.id}">
-<${h} id="safety-${p.id}">Safety${s.signalWord ? `: ${esc(s.signalWord)}` : ''}</${h}>
-${!s.hazards?.length && !s.precautions?.length ? `<p>Hazard statements for this product are being confirmed from the manufacturer's label and safety data sheet. Until they are listed here, treat it like any refractory product: avoid breathing dust, wear gloves and eye protection, and ask us for the SDS.</p>` : ''}
-${s.hazards?.length ? `<p><strong>Hazards.</strong></p><ul>${s.hazards.map((x) => `<li><strong>${esc(x.code)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
-${s.precautions?.length ? `<p><strong>Precautions.</strong></p><ul>${s.precautions.map((x) => `<li><strong>${esc(x.code)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
-${s.notes ? `<p>${esc(s.notes)}</p>` : ''}
-<p>${s.sdsUrl
-  ? `<a href="${esc(s.sdsUrl)}">Download the safety data sheet (SDS)</a>${s.sdsDate ? ` (revision ${esc(s.sdsDate)})` : ''}.`
-  : `Safety data sheet (SDS): <a href="mailto:${esc(site.email)}?subject=${encodeURIComponent('SDS request: ' + p.name)}">email us for a copy</a>. We send it with every first order.${s.sdsSource ? ` You can also ask the manufacturer: <a href="${esc(s.sdsSource.url)}" rel="noopener">${esc(s.sdsSource.name)}</a>.` : ''}`}</p>
-</section>`;
+// A short, plain handling note for each product.
+function handlingText(p) {
+  const a = p.common ?? {};
+  const rcf = /ceramic fiber/i.test(a.material ?? '') || (p.safety?.hazards ?? []).some((h) => h.code === 'H351');
+  const parts = [rcf
+    ? 'These contain refractory ceramic fiber, and its dust is a suspected cause of cancer. Avoid breathing the dust: wear a dust mask or respirator, gloves and eye protection, especially when cutting or breaking them.'
+    : 'Like most refractory products, these give off dust when cut, broken or handled roughly. Avoid breathing it: wear a dust mask or respirator, gloves and eye protection.'];
+  if (/exothermic/i.test(a.sleeveType ?? '')) parts.push('Exothermic sleeves are made to ignite on contact with molten metal, so store them dry and away from flame.');
+  parts.push('For industrial use only.');
+  return parts.join(' ');
 }
+const handlingHTML = (p) => `<p class="handling"><strong>Handling.</strong> ${esc(handlingText(p))}</p>`;
 
 const enquiryHref = (p, v) => `mailto:${esc(site.email)}?subject=${encodeURIComponent(`Order enquiry: ${v.sku} (${p.shortName ?? p.name} ${v.sizeLabel})`)}`;
 // With a price and a payment link (e.g. a Stripe Payment Link): a Buy button. Otherwise: an email enquiry.
@@ -420,7 +417,7 @@ for (const c of categories) {
   const rows = ps.flatMap((p) => p.variants.map((v) => ({ p, v })));
   emit(catPath(c), page({
     path: catPath(c),
-    title: `${c.name}: sizes, specs and safety data | ${site.name}`,
+    title: `${c.name}: sizes, specs and prices | ${site.name}`,
     description: c.summary,
     h1: c.name,
     crumbs: [home, { name: c.name, path: catPath(c) }],
@@ -505,7 +502,7 @@ ${p.variants.map((v) => sizeOption(p, v, c, varyingDefs)).join('\n')}
 <h2>About this product</h2>
 ${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
 ${p.uses?.length ? `<h3>Typical uses</h3><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
-${safetyBlock(p)}
+${handlingHTML(p)}
 ${p.trademarkNotice ? `<p class="small">${esc(p.trademarkNotice)}</p>` : ''}`,
   }));
 
@@ -554,16 +551,7 @@ emit('/thanks/', page({
 <p><a class="button secondary" href="/">Back to the shop</a></p></div>`,
 }).replace('<head>', '<head>\n<meta name="robots" content="noindex">'));
 
-// Safety index
-emit('/safety/', page({
-  path: '/safety/',
-  title: `Safety data sheets for every product | ${site.name}`,
-  description: 'Safety data sheets (SDS), hazard statements and precautions for every foundry product we sell.',
-  h1: 'Safety data sheets',
-  crumbs: [home, { name: 'Safety data sheets', path: '/safety/' }],
-  body: `<p>Foundry work is hot, heavy and dusty. Here are the hazard and precaution statements for every product we sell, copied from the manufacturer's label, and how to get each safety data sheet (SDS). We include the SDS with every first order of a product.</p>
-${products.map((p) => `<h2><a href="${productPath(p)}">${esc(p.name)}</a></h2>${safetyBlock(p, 3)}`).join('\n')}`,
-}));
+
 
 // About
 emit('/about/', page({
@@ -602,7 +590,7 @@ const catalog = {
   categories: categories.map((c) => ({ id: c.id, name: c.name, parent: c.parent, url: abs(catPath(c)), summary: c.summary, attributes: c.attributes })),
   products: products.map((p) => ({
     id: p.id, name: p.name, url: abs(productPath(p)), category: p.category, brand: p.brand, manufacturer: p.manufacturer,
-    countryOfOrigin: p.countryOfOrigin, summary: p.summary, condition: conditionOf(p), uses: p.uses, attributes: p.common, safety: p.safety, trademarkNotice: p.trademarkNotice,
+    countryOfOrigin: p.countryOfOrigin, summary: p.summary, condition: conditionOf(p), uses: p.uses, attributes: p.common, handling: handlingText(p), trademarkNotice: p.trademarkNotice,
     variants: p.variants.map((v) => ({
       sku: v.sku, mpn: v.mpn, gtin: v.gtin, size: v.sizeLabel, url: abs(variantPath(p, v)), attributes: v.attributes, pack: v.pack,
       stock: site.showStock !== false ? v.stock ?? null : undefined,
@@ -630,7 +618,7 @@ Ordering is by email for now: ${site.email}. Prices not shown are available on r
 
 ## Catalog
 
-- [Full catalog as JSON](${abs('/catalog.json')}): every category, product, size, pack, price and safety statement.
+- [Full catalog as JSON](${abs('/catalog.json')}): every category, product, size, pack, price and handling note.
 - [Full catalog as text](${abs('/llms-full.txt')}): the same, as Markdown.
 ${categories.map((c) => `- [${c.name}](${abs(catPath(c))}): ${c.summary}`).join('\n')}
 
@@ -640,7 +628,6 @@ ${products.map((p) => `- [${p.name}](${abs(productPath(p))}): ${p.summary} Sizes
 
 ## Optional
 
-- [Safety data sheets](${abs('/safety/')}): hazard and precaution statements, and how to get the SDS, for every product.
 - [About](${abs('/about/')}): who we are and how ordering works.
 `);
 
@@ -663,7 +650,7 @@ ${p.description.join('\n\n')}
 ${conditionOf(p) ? `Condition: ${conditionOf(p).label}. ${conditionOf(p).text}\n\n` : ''}${p.uses?.length ? 'Typical uses:\n' + p.uses.map((u) => `- ${u}`).join('\n') + '\n\n' : ''}Sizes:
 ${p.variants.map((v) => variantLine(p, v)).join('\n')}
 
-Safety (${p.safety?.signalWord ?? 'hazard statements being confirmed; see SDS'}): ${(p.safety?.hazards ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${(p.safety?.precautions ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${p.safety?.notes ?? ''} SDS: ${p.safety?.sdsUrl ?? 'on request from ' + site.email}.
+Handling: ${handlingText(p)}
 
 ${p.trademarkNotice ?? ''}
 `).join('\n')}`).join('\n')}`);

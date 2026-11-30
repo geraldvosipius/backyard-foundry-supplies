@@ -45,10 +45,9 @@ Prices are `null` until you set them. A null price shows "Price on request" and 
 |---|---|
 | `/`, `/c/<category>/`, `/p/<product>/`, `/p/<product>/<size>/` | People and search engines. Every size has its own page and URL, so "3.5 x 12 riser sleeve" can match a page exactly. |
 | JSON-LD on every page | `Organization`, `WebSite`, `BreadcrumbList`, `CollectionPage`, `ProductGroup` + `hasVariant` `Product`s with `sku`, `mpn`, size, material, `additionalProperty`, and `Offer` when priced. |
-| `/catalog.json` | AI agents and scripts: the whole catalog, including safety statements. |
+| `/catalog.json` | AI agents and scripts: the whole catalog, including a handling note for each product. |
 | `/llms.txt`, `/llms-full.txt` | AI agents: a map of the site and the full catalog as Markdown. |
 | `/sitemap.xml`, `/robots.txt` | Crawlers. robots.txt welcomes everyone, including AI crawlers. |
-| `/safety/` | Hazard and precaution statements for every product, plus SDS links. |
 | `/feeds/google-merchant.xml` | Google Merchant Center, for free listings in Google Shopping. Includes every size that has a price and a photo. |
 
 ## Trademarks

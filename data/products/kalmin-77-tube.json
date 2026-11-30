@@ -15,7 +15,7 @@
   "uses": [
     "Feeding steel, iron and non-ferrous castings in sand molds",
     "Reducing riser size and improving casting yield",
-    "Long tubes can be cut to the height you need (cutting creates fiber dust: read the safety section first)"
+    "Long tubes can be cut to the height you need (cutting makes fiber dust: see the handling note below)"
   ],
   "common": {
     "sleeveType": "Insulating",

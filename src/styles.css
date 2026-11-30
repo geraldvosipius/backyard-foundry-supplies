@@ -221,3 +221,6 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
   .cart-item-remove { justify-self: start; }
   .cart-summary { max-width: none; }
 }
+
+/* Product handling note: short and plain */
+.handling { max-width: 40rem; padding: .75rem 1rem; border-left: 4px solid var(--pop); background: var(--panel); font-size: .95rem; }
