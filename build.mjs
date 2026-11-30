@@ -305,7 +305,7 @@ ${API ? `<meta name="shop-api" content="${esc(API)}">\n` : ''}<script src="/cart
   <nav aria-label="Main"><ul>
     ${categories.map((c) => `<li><a href="${catPath(c)}">${esc(c.name)}</a></li>`).join('')}
     <li><a href="/about/">About</a></li>
-    <li class="cart-link"><a href="/cart/">Cart <span class="cart-count" data-cart-count hidden></span></a></li>
+    <li class="cart-link"><a href="/cart/" title="Cart"><svg class="cart-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 3h3l2.6 12.2h11.2L21.5 6.5H6.2"/><circle cx="9.5" cy="19.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor" stroke="none"/></svg><span class="visually-hidden">Cart</span><span class="cart-count" data-cart-count hidden></span></a></li>
   </ul></nav>
 </header>
 <main id="main">

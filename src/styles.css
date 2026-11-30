@@ -187,3 +187,14 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 
 /* Cart: a line asks for more than is left */
 .warn { color: #9b2c1f; font-weight: 600; }
+
+/* Header cart: an icon with the item count as a small brass badge */
+.cart-link a { position: relative; display: inline-flex; align-items: center; padding: .15rem .3rem; }
+.cart-link a:hover { text-decoration: none; }
+.cart-icon { display: block; }
+.cart-link .cart-count { position: absolute; top: -.45rem; right: -.6rem; margin: 0; font-family: var(--display); font-weight: 700; font-size: .75rem; line-height: 1.35; letter-spacing: 0; }
+.cart-link a:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; }
+@media (max-width: 48rem) {
+  header.site { position: relative; }
+  header.site .cart-link { position: absolute; top: 1.5rem; right: 1.25rem; }
+}
