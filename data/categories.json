@@ -31,7 +31,11 @@
         "key": "material",
         "label": "Material"
       }
-    ]
+    ],
+    "condition": {
+      "label": "New old stock",
+      "text": "New and unused, from storeroom surplus. Some cartons carry light shelf dust or storage wear; the sleeves inside have never been used. Partial cases are sold as counted."
+    }
   },
   {
     "id": "pouring-bushings",
@@ -51,6 +55,10 @@
         "key": "material",
         "label": "Material"
       }
-    ]
+    ],
+    "condition": {
+      "label": "New old stock",
+      "text": "New and unused, from storeroom surplus. Some cartons carry light shelf dust or storage wear; the bushings inside have never been used. Partial cases are sold as counted."
+    }
   }
 ]

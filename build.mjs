@@ -133,6 +133,9 @@ function pictureHTML(im, { sizes = '(max-width: 40rem) 100vw, 28rem', eager = fa
 }
 
 for (const p of products) for (const v of p.variants) if (!v.availability) v.availability = v.stock === 0 ? 'OutOfStock' : 'InStock';
+// Condition: a product's own "condition" wins, then its category's. Schema stays NewCondition (unused stock).
+const conditionOf = (p) => p.condition ?? catById.get(p.category).condition ?? null;
+const conditionHTML = (p) => { const c = conditionOf(p); return c ? `<p class="condition"><strong>Condition: ${esc(c.label)}.</strong> ${esc(c.text)}</p>` : ''; };
 const availText = { InStock: 'In stock', OutOfStock: 'Out of stock', PreOrder: 'On order', LimitedAvailability: 'Limited stock' };
 
 const imageLD = (img) => {
@@ -408,6 +411,7 @@ for (const p of products) {
     image: p.images?.[0] ? imageCache.get(p.images[0].file) : null,
     body: `${p.images?.length ? `<div class="gallery">${p.images.map((i, n) => `<figure>${pictureHTML(imageCache.get(i.file), { eager: n === 0 })}${i.caption ? `<figcaption>${esc(i.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
 <p class="lede">${esc(p.summary)}</p>
+${conditionHTML(p)}
 ${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
 ${p.uses?.length ? `<h2>Typical uses</h2><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
 <h2>Sizes and specifications</h2>
@@ -437,6 +441,7 @@ ${imgs.length
 <div class="buy">
 <p class="lede">${esc(p.summary)}</p>
 <dl class="facts">
+${conditionOf(p) ? `<dt>Condition</dt><dd>${esc(conditionOf(p).label)}</dd>` : ''}
 <dt>Price</dt><dd>${esc(priceText(v))}</dd>
 <dt>Availability</dt><dd>${esc(v.availability === 'InStock' && stockText(v) ? stockText(v) : availText[v.availability] ?? v.availability)}</dd>
 ${packText(v) ? `<dt>Pack</dt><dd>${esc(packText(v))}</dd>` : ''}
@@ -444,6 +449,7 @@ ${packText(v) ? `<dt>Pack</dt><dd>${esc(packText(v))}</dd>` : ''}
 ${v.mpn ? `<dt>Manufacturer code</dt><dd><code>${esc(v.mpn)}</code></dd>` : ''}
 ${p.countryOfOrigin ? `<dt>Made in</dt><dd>${esc(p.countryOfOrigin === 'US' ? 'USA' : p.countryOfOrigin)}</dd>` : ''}
 </dl>
+${conditionOf(p) ? `<p class="small">${esc(conditionOf(p).text)}</p>` : ''}
 ${orderLink(p, v)}
 </div></div>
 <h2>Specifications</h2>
@@ -483,6 +489,7 @@ emit('/about/', page({
 ${site.team ? `<p>${esc(site.name)} comes to you from the team at <a href="${esc(site.team.url)}">${esc(site.team.name)}</a>.</p>` : ''}
 <h2>How ordering works</h2>
 <p>${products.some((p) => p.variants.some((v) => v.buyUrl)) ? `Sizes with a Buy button can be paid for online by card. ${esc(site.checkout?.note ?? '')} For anything else, or` : 'For now we take orders by email. For'} larger orders, tell us the SKU and how many cartons you need, and we'll reply with a total including shipping. Email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
+${site.conditionNote ? `<h2>About our stock</h2>\n<p>${esc(site.conditionNote)}</p>` : ''}
 <h2>Independent reseller</h2>
 <p>${esc(site.resellerNotice)}</p>
 <h2>For software agents</h2>
@@ -507,7 +514,7 @@ const catalog = {
   categories: categories.map((c) => ({ id: c.id, name: c.name, parent: c.parent, url: abs(catPath(c)), summary: c.summary, attributes: c.attributes })),
   products: products.map((p) => ({
     id: p.id, name: p.name, url: abs(productPath(p)), category: p.category, brand: p.brand, manufacturer: p.manufacturer,
-    countryOfOrigin: p.countryOfOrigin, summary: p.summary, uses: p.uses, attributes: p.common, safety: p.safety, trademarkNotice: p.trademarkNotice,
+    countryOfOrigin: p.countryOfOrigin, summary: p.summary, condition: conditionOf(p), uses: p.uses, attributes: p.common, safety: p.safety, trademarkNotice: p.trademarkNotice,
     variants: p.variants.map((v) => ({
       sku: v.sku, mpn: v.mpn, gtin: v.gtin, size: v.sizeLabel, url: abs(variantPath(p, v)), attributes: v.attributes, pack: v.pack,
       stock: site.showStock !== false ? v.stock ?? null : undefined,
@@ -564,7 +571,7 @@ ${products.filter((p) => p.category === c.id).map((p) => `### ${p.name}
 
 ${p.description.join('\n\n')}
 
-${p.uses?.length ? 'Typical uses:\n' + p.uses.map((u) => `- ${u}`).join('\n') + '\n\n' : ''}Sizes:
+${conditionOf(p) ? `Condition: ${conditionOf(p).label}. ${conditionOf(p).text}\n\n` : ''}${p.uses?.length ? 'Typical uses:\n' + p.uses.map((u) => `- ${u}`).join('\n') + '\n\n' : ''}Sizes:
 ${p.variants.map((v) => variantLine(p, v)).join('\n')}
 
 Safety (${p.safety?.signalWord ?? 'hazard statements being confirmed; see SDS'}): ${(p.safety?.hazards ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${(p.safety?.precautions ?? []).map((h) => `${h.code} ${h.text}`).join(' ')} ${p.safety?.notes ?? ''} SDS: ${p.safety?.sdsUrl ?? 'on request from ' + site.email}.

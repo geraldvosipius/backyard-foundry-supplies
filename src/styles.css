@@ -161,3 +161,4 @@ footer.site a:hover { color: var(--pop); }
 .card > a:not(.thumb)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .card > a:not(.thumb):focus-visible { outline: none; }
 .card:focus-within { outline: 3px solid var(--pop); outline-offset: 2px; }
+.condition { max-width: 42rem; }
