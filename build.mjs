@@ -425,9 +425,7 @@ for (const c of categories) {
       mainEntity: { '@type': 'ItemList', numberOfItems: ps.length, itemListElement: ps.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(productPath(p)), name: p.name })) },
     }],
     body: `${c.description.map((t) => `<p>${esc(t)}</p>`).join('')}
-<h2>Products</h2><ul class="product-list">${ps.map(productLink).join('')}</ul>
-<h2>Every size at a glance</h2>
-${specTable(c, rows, `All ${c.name.toLowerCase()} we stock, with dimensions and pack sizes`)}`,
+<h2>Products</h2><ul class="product-list">${ps.map(productLink).join('')}</ul>`,
   }));
 }
 
@@ -512,8 +510,6 @@ ${handlingHTML(p)}
 ${mp ? `<p class="small">Prices are per piece. Every ${mp.quantity} of the same size gets ${Math.round(mp.discount * 100)}% off.</p>` : ''}
 ${sizePicker(p, varyingDefs)}
 <p class="cart-next"><a class="button secondary" href="/cart/">View cart</a></p>
-${p.variants.length > 1 ? `<details class="compare"><summary>Compare all ${p.variants.length} sizes</summary>
-${specTable(c, rows, `${p.name}: every size`)}</details>` : ''}
 ${p.trademarkNotice ? `<p class="small">${esc(p.trademarkNotice)}</p>` : ''}`,
   }));
 
