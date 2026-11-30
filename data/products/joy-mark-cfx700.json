@@ -4,16 +4,18 @@
   "shortName": "Joy-Mark CFX700 sleeve",
   "category": "riser-sleeves",
   "brand": "Joy-Mark",
-  "manufacturer": null,
-  "trademarkNotice": "Joy-Mark is a trademark of its respective owner.",
+  "manufacturer": "Joy-Mark, Inc.",
+  "trademarkNotice": "Joy-Mark is a trademark of Joy-Mark, Inc.",
   "countryOfOrigin": null,
-  "summary": "Joy-Mark CFX700 riser sleeves, 12 inches tall, in three sizes.",
+  "summary": "Joy-Mark CFX700 exothermic riser sleeves, 12 inches tall, in three sizes.",
   "description": [
-    "Joy-Mark CFX700 riser sleeves for feeding castings in sand molds.",
+    "Joy-Mark CFX700 sleeves are exothermic riser sleeves from Joy-Mark's CFX 700 exothermic line, for feeding castings in sand molds.",
     "Sizes are listed exactly as marked on the carton, in inches."
   ],
   "uses": [],
-  "common": {},
+  "common": {
+    "sleeveType": "Exothermic"
+  },
   "variesBy": [
     "size"
   ],
@@ -24,7 +26,11 @@
     "hazards": [],
     "precautions": [],
     "notes": null,
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "Joy-Mark, Inc.",
+      "url": "https://www.joy-mark.com/"
+    }
   },
   "variants": [
     {

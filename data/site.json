@@ -16,5 +16,9 @@
     "provider": null,
     "note": "Card checkout is handled securely by our payment provider; we never see your card number."
   },
-  "showStock": true
+  "showStock": true,
+  "team": {
+    "name": "Augustine Solar",
+    "url": "https://augustine.solar/"
+  }
 }

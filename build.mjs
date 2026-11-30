@@ -267,7 +267,6 @@ ${image ? `<meta property="og:image" content="${abs(image.src)}">
     : esc(site.name)}</a>
   <nav aria-label="Main"><ul>
     ${categories.map((c) => `<li><a href="${catPath(c)}">${esc(c.name)}</a></li>`).join('')}
-    <li><a href="/safety/">Safety data</a></li>
     <li><a href="/about/">About</a></li>
   </ul></nav>
 </header>
@@ -278,7 +277,7 @@ ${body}
 </main>
 <footer class="site">
   <p>${esc(site.resellerNotice)}</p>
-  <p><a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="/catalog.json">Catalog JSON</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+  <p><a href="/safety/">Safety data sheets</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="/catalog.json">Catalog JSON</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
 </footer>
 </body>
 </html>
@@ -317,7 +316,9 @@ ${!s.hazards?.length && !s.precautions?.length ? `<p>Hazard statements for this 
 ${s.hazards?.length ? `<p><strong>Hazards.</strong></p><ul>${s.hazards.map((x) => `<li><strong>${esc(x.code)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
 ${s.precautions?.length ? `<p><strong>Precautions.</strong></p><ul>${s.precautions.map((x) => `<li><strong>${esc(x.code)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
 ${s.notes ? `<p>${esc(s.notes)}</p>` : ''}
-<p>${s.sdsUrl ? `<a href="${esc(s.sdsUrl)}">Download the safety data sheet (SDS)</a>` : `Safety data sheet (SDS): <a href="mailto:${esc(site.email)}?subject=${encodeURIComponent('SDS request: ' + p.name)}">request a copy</a>. We send it before your first order ships.`}</p>
+<p>${s.sdsUrl
+  ? `<a href="${esc(s.sdsUrl)}">Download the safety data sheet (SDS)</a>${s.sdsDate ? ` (revision ${esc(s.sdsDate)})` : ''}.`
+  : `Safety data sheet (SDS): <a href="mailto:${esc(site.email)}?subject=${encodeURIComponent('SDS request: ' + p.name)}">email us for a copy</a>. We send it with every first order.${s.sdsSource ? ` You can also ask the manufacturer: <a href="${esc(s.sdsSource.url)}" rel="noopener">${esc(s.sdsSource.name)}</a>.` : ''}`}</p>
 </section>`;
 }
 
@@ -461,11 +462,11 @@ ${safetyBlock(p)}
 // Safety index
 emit('/safety/', page({
   path: '/safety/',
-  title: `Safety data for every product | ${site.name}`,
-  description: 'Hazard statements, precautions and safety data sheets (SDS) for every product we sell.',
-  h1: 'Safety data',
-  crumbs: [home, { name: 'Safety data', path: '/safety/' }],
-  body: `<p>Foundry work is hot, heavy and dusty. Every product we sell lists its hazard and precaution statements here, copied from the manufacturer's label, with a link to the safety data sheet.</p>
+  title: `Safety data sheets for every product | ${site.name}`,
+  description: 'Safety data sheets (SDS), hazard statements and precautions for every foundry product we sell.',
+  h1: 'Safety data sheets',
+  crumbs: [home, { name: 'Safety data sheets', path: '/safety/' }],
+  body: `<p>Foundry work is hot, heavy and dusty. Here are the hazard and precaution statements for every product we sell, copied from the manufacturer's label, and how to get each safety data sheet (SDS). We include the SDS with every first order of a product.</p>
 ${products.map((p) => `<h2><a href="${productPath(p)}">${esc(p.name)}</a></h2>${safetyBlock(p, 3)}`).join('\n')}`,
 }));
 
@@ -478,6 +479,7 @@ emit('/about/', page({
   crumbs: [home, { name: 'About', path: '/about/' }],
   ld: [{ '@type': 'AboutPage', name: `About ${site.name}`, url: abs('/about/'), about: { '@id': `${site.url}/#org` } }],
   body: `<p>${esc(site.description)}</p>
+${site.team ? `<p>${esc(site.name)} comes to you from the team at <a href="${esc(site.team.url)}">${esc(site.team.name)}</a>.</p>` : ''}
 <h2>How ordering works</h2>
 <p>${products.some((p) => p.variants.some((v) => v.buyUrl)) ? `Sizes with a Buy button can be paid for online by card. ${esc(site.checkout?.note ?? '')} For anything else, or` : 'For now we take orders by email. For'} larger orders, tell us the SKU and how many cartons you need, and we'll reply with a total including shipping. Email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
 <h2>Independent reseller</h2>
@@ -541,7 +543,7 @@ ${products.map((p) => `- [${p.name}](${abs(productPath(p))}): ${p.summary} Sizes
 
 ## Optional
 
-- [Safety data](${abs('/safety/')}): hazard and precaution statements and SDS links for every product.
+- [Safety data sheets](${abs('/safety/')}): hazard and precaution statements, and how to get the SDS, for every product.
 - [About](${abs('/about/')}): who we are and how ordering works.
 `);
 

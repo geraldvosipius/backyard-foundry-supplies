@@ -26,7 +26,11 @@
     "hazards": [],
     "precautions": [],
     "notes": null,
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "Foseco's download centre",
+      "url": "https://download-centre.foseco.com/en-gb/download-centre/"
+    }
   },
   "variants": [
     {

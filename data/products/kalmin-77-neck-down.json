@@ -55,7 +55,11 @@
       }
     ],
     "notes": "For industrial use only. Keep out of reach of children.",
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "Foseco's download centre",
+      "url": "https://download-centre.foseco.com/en-gb/download-centre/"
+    }
   },
   "variants": [
     {

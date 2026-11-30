@@ -4,16 +4,18 @@
   "shortName": "Joy-Mark CF300W sleeve",
   "category": "riser-sleeves",
   "brand": "Joy-Mark",
-  "manufacturer": null,
-  "trademarkNotice": "Joy-Mark is a trademark of its respective owner.",
+  "manufacturer": "Joy-Mark, Inc.",
+  "trademarkNotice": "Joy-Mark is a trademark of Joy-Mark, Inc.",
   "countryOfOrigin": null,
-  "summary": "Joy-Mark CF300W riser sleeves, one round size and three 12 inch sleeves.",
+  "summary": "Joy-Mark CF300W insulating riser sleeves, one round size and three 12 inch sleeves.",
   "description": [
-    "Joy-Mark CF300W riser sleeves for feeding castings in sand molds.",
+    "Joy-Mark CF300W sleeves are insulating riser sleeves from Joy-Mark's CF 300 insulating line, for feeding castings in sand molds.",
     "Sizes are listed exactly as marked on the carton, in inches."
   ],
   "uses": [],
-  "common": {},
+  "common": {
+    "sleeveType": "Insulating"
+  },
   "variesBy": [
     "size"
   ],
@@ -24,7 +26,11 @@
     "hazards": [],
     "precautions": [],
     "notes": null,
-    "sdsUrl": null
+    "sdsUrl": null,
+    "sdsSource": {
+      "name": "Joy-Mark, Inc.",
+      "url": "https://www.joy-mark.com/"
+    }
   },
   "variants": [
     {
