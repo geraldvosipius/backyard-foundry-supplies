@@ -156,3 +156,8 @@ thead th { background: var(--band); color: var(--band-ink); text-transform: uppe
 footer.site { max-width: none; background: var(--band); color: #c9bfb3; border-top: 4px solid var(--pop); margin-top: 2rem; padding: 1.75rem max(1rem, calc((100vw - 66rem) / 2)) 2.5rem; }
 footer.site a { color: var(--band-ink); }
 footer.site a:hover { color: var(--pop); }
+
+/* Whole card is clickable: the title link stretches over the card. */
+.card > a:not(.thumb)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card > a:not(.thumb):focus-visible { outline: none; }
+.card:focus-within { outline: 3px solid var(--pop); outline-offset: 2px; }
