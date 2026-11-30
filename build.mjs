@@ -314,7 +314,6 @@ ${crumbHTML}
 ${body}
 </main>
 <footer class="site">
-  <p>${esc(site.resellerNotice)}</p>
   <p><a href="/safety/">Safety data sheets</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="/catalog.json">Catalog JSON</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
 </footer>
 </body>
@@ -507,7 +506,7 @@ ${p.variants.map((v) => sizeOption(p, v, c, varyingDefs)).join('\n')}
 ${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
 ${p.uses?.length ? `<h3>Typical uses</h3><ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
 ${safetyBlock(p)}
-<p class="small">${esc(p.trademarkNotice ?? '')} ${esc(site.name)} is an independent reseller and is not affiliated with ${esc(p.manufacturer ?? 'the manufacturer')}.</p>`,
+${p.trademarkNotice ? `<p class="small">${esc(p.trademarkNotice)}</p>` : ''}`,
   }));
 
   // Old per-size addresses keep working: they forward to the size on the product page.
@@ -570,16 +569,16 @@ ${products.map((p) => `<h2><a href="${productPath(p)}">${esc(p.name)}</a></h2>${
 emit('/about/', page({
   path: '/about/',
   title: `About ${site.name}`,
-  description: `Who we are, how ordering works, and our relationship to the manufacturers we resell.`,
+  description: `Who we are, how ordering works, and the brands we carry.`,
   h1: `About ${site.name}`,
   crumbs: [home, { name: 'About', path: '/about/' }],
   ld: [{ '@type': 'AboutPage', name: `About ${site.name}`, url: abs('/about/'), about: { '@id': `${site.url}/#org` } }],
   body: `<p>${esc(site.description)}</p>
 ${site.team ? `<p>${esc(site.name)} comes to you from the team at <a href="${esc(site.team.url)}">${esc(site.team.name)}</a>.</p>` : ''}
 <h2>How ordering works</h2>
-<p>${products.some((p) => p.variants.some((v) => v.buyUrl)) ? `Sizes with a Buy button can be paid for online by card. ${esc(site.checkout?.note ?? '')} For anything else, email us.` : 'For now we take orders by email.'} Prices are per piece${mp ? `, and buying ${mp.quantity} of a size saves ${Math.round(mp.discount * 100)}%` : ''}. Tell us the SKU and how many you need, and we'll reply with a total including shipping. Email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
+<p>Add the sizes you need to your cart. Prices are per piece${mp ? `, and every ${mp.quantity} of a size saves ${Math.round(mp.discount * 100)}%` : ''}. ${API ? `Pay by card at checkout, where shipping and any sales tax are added. ${esc(site.checkout?.note ?? '')}` : `For now the cart sends your order to us by email, and we reply with a total including shipping and any sales tax.`} Questions are welcome at <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
 ${site.conditionNote ? `<h2>About our stock</h2>\n<p>${esc(site.conditionNote)}</p>` : ''}
-<h2>Independent reseller</h2>
+<h2>The brands we carry</h2>
 <p>${esc(site.resellerNotice)}</p>
 <h2>For software agents</h2>
 <p>The whole catalog is available as structured data at <a href="/catalog.json">/catalog.json</a>, as plain text at <a href="/llms-full.txt">/llms-full.txt</a>, and every product page carries schema.org markup.</p>`,

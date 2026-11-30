@@ -53,7 +53,7 @@ Prices are `null` until you set them. A null price shows "Price on request" and 
 
 ## Trademarks
 
-We describe ourselves as an independent reseller everywhere (footer, product pages, About, llms.txt, catalog.json). Use brand names only as plain text to identify the genuine product. Don't use manufacturer logos or photos of their branded artwork, and don't add phrases like "official" or "authorized" unless you have a written agreement.
+We say we are an independent reseller once, quietly, on the About page (and in llms.txt and catalog.json for software agents). Product pages carry only a small line naming the trademark owner. Use brand names only as plain text to identify the genuine product. Don't use manufacturer logos or photos of their branded artwork, and don't add phrases like "official" or "authorized" unless you have a written agreement.
 
 ## Still to do
 

@@ -198,3 +198,26 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
   header.site { position: relative; }
   header.site .cart-link { position: absolute; top: 1.5rem; right: 1.25rem; }
 }
+
+/* Cart: a list of items and an order summary, readable at any width */
+.cart-items { list-style: none; padding: 0; margin: 0 0 1.5rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
+.cart-item { display: grid; grid-template-columns: 1fr auto 8rem auto; gap: .5rem 1.25rem; align-items: start; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
+.cart-item:last-child { border-bottom: 0; }
+.cart-item-total { text-align: right; }
+.cart-item-qty { white-space: nowrap; }
+.cart-summary { max-width: 28rem; margin-left: auto; border: 2px solid var(--ink); border-radius: 6px; padding: 1rem 1.25rem; background: var(--panel); }
+.cart-summary h2 { margin-top: 0; font-size: 1.2rem; }
+.cart-summary dl { margin: 0; }
+.cart-summary dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; }
+.cart-summary dt { font-weight: 400; }
+.cart-summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.cart-summary .later dd { color: var(--muted); font-size: .92rem; }
+.cart-summary .grand { border-top: 2px solid var(--ink); margin-top: .4rem; padding-top: .6rem; font-weight: 700; font-size: 1.15rem; }
+.cart-summary .buttons { margin-bottom: 0; }
+.cart-summary .button { width: 100%; }
+@media (max-width: 40rem) {
+  .cart-item { grid-template-columns: 1fr auto; }
+  .cart-item-name { grid-column: 1 / -1; }
+  .cart-item-remove { justify-self: start; }
+  .cart-summary { max-width: none; }
+}

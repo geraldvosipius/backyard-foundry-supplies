@@ -54,19 +54,26 @@
     function render() {
       var c = load(), skus = Object.keys(c).filter(function (s) { return data[s] && c[s] > 0; });
       if (!skus.length) { root.innerHTML = '<p>Your cart is empty.</p><p><a class="button" href="' + (document.querySelector('.brand') || {}).getAttribute('href') + '">Browse products</a></p>'; return; }
-      var total = 0, rows = skus.map(function (s) {
-        var it = data[s], q = c[s], t = lineTotal(it, q); total += t;
+      var total = 0, full = 0, pieces = 0, rows = skus.map(function (s) {
+        var it = data[s], q = c[s], t = lineTotal(it, q); total += t; full += q * it.price; pieces += q;
         var live = window.bfsLiveStock && window.bfsLiveStock[s], cap = typeof live === 'number' ? live : it.stock;
         var saved = q * it.price - t;
-        return '<tr><th scope="row"><a href="' + it.url + '">' + it.name + ', ' + it.size + '</a><br><span class="meta">' + money(it.price, cur) + ' each' + (it.multi ? ' · ' + it.multi.qty + ' for ' + money(it.multi.price, cur) : '') + '</span></th>' +
-          '<td><input type="number" min="0" max="' + (cap == null ? 999 : cap) + '" value="' + q + '" data-sku="' + s + '" aria-label="Quantity of ' + it.name + ', ' + it.size + '"></td>' +
-          '<td>' + money(t, cur) + (saved > 0.004 ? '<br><span class="meta">You save ' + money(saved, cur) + '</span>' : '') + (cap != null && q > cap ? '<br><strong class="warn">Only ' + cap + ' left</strong>' : '') + '</td>' +
-          '<td><button type="button" class="link" data-remove="' + s + '">Remove</button></td></tr>';
+        return '<li class="cart-item"><div class="cart-item-name"><a href="' + it.url + '">' + it.name + ', ' + it.size + '</a><br><span class="meta">' + money(it.price, cur) + ' each' + (it.multi ? ' · ' + it.multi.qty + ' for ' + money(it.multi.price, cur) : '') + '</span></div>' +
+          '<label class="cart-item-qty">Qty <input type="number" min="0" max="' + (cap == null ? 999 : cap) + '" value="' + q + '" data-sku="' + s + '" aria-label="Quantity of ' + it.name + ', ' + it.size + '"></label>' +
+          '<div class="cart-item-total"><strong>' + money(t, cur) + '</strong>' + (saved > 0.004 ? '<br><span class="meta">You save ' + money(saved, cur) + '</span>' : '') + (cap != null && q > cap ? '<br><strong class="warn">Only ' + cap + ' left</strong>' : '') + '</div>' +
+          '<button type="button" class="link cart-item-remove" data-remove="' + s + '">Remove</button></li>';
       }).join('');
-      root.innerHTML = '<div class="table-wrap"><table><caption>Items in your cart</caption><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead><tbody>' + rows +
-        '</tbody><tfoot><tr><th scope="row">Subtotal</th><td></td><td><strong>' + money(total, cur) + '</strong></td><td></td></tr></tfoot></table></div>' +
-        '<p class="small">Shipping and any sales tax are added at checkout.</p>' +
-        '<p class="buttons"><button type="button" class="button" id="checkout">' + (root.dataset.checkout ? 'Check out' : 'Send this order by email') + '</button></p><p class="small" id="checkout-msg" role="status"></p>';
+      var later = root.dataset.checkout ? 'Calculated at checkout' : 'Added when we reply with your total';
+      var savedAll = full - total;
+      root.innerHTML = '<h2 class="visually-hidden">Items in your cart</h2><ul class="cart-items">' + rows + '</ul>' +
+        '<div class="cart-summary"><h2>Order summary</h2><dl>' +
+        '<div><dt>Items (' + pieces + ' piece' + (pieces === 1 ? '' : 's') + ')</dt><dd>' + money(full, cur) + '</dd></div>' +
+        (savedAll > 0.004 ? '<div><dt>10-pack savings</dt><dd>−' + money(savedAll, cur) + '</dd></div>' : '') +
+        '<div class="later"><dt>Shipping</dt><dd>' + later + '</dd></div>' +
+        '<div class="later"><dt>Sales tax</dt><dd>' + later + '</dd></div>' +
+        '<div class="grand"><dt>Total before shipping and tax</dt><dd>' + money(total, cur) + '</dd></div>' +
+        '</dl>' +
+        '<p class="buttons"><button type="button" class="button" id="checkout">' + (root.dataset.checkout ? 'Check out' : 'Send this order by email') + '</button></p><p class="small" id="checkout-msg" role="status"></p></div>';
       root.querySelectorAll('input[data-sku]').forEach(function (inp) {
         inp.addEventListener('change', function () {
           var c2 = load(), max = Number(inp.max) || 999, q = Math.max(0, Math.min(max, Math.floor(Number(inp.value) || 0)));
