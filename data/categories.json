@@ -1,0 +1,19 @@
+[
+  {
+    "id": "riser-sleeves",
+    "name": "Riser sleeves",
+    "parent": null,
+    "summary": "Insulating and exothermic sleeves that keep risers liquid longer so they can feed the casting as it shrinks.",
+    "description": [
+      "A riser sleeve surrounds the riser (also called a feeder) in a sand mold. By slowing the loss of heat, the sleeve keeps the metal in the riser liquid for longer, so it can keep feeding the casting while it solidifies and shrinks.",
+      "Because a sleeved riser stays hot longer, it can usually be smaller than a bare sand riser. That means less metal to melt, less to cut off, and better yield from every pour."
+    ],
+    "attributes": [
+      { "key": "sleeveType", "label": "Sleeve type" },
+      { "key": "shape", "label": "Shape" },
+      { "key": "diameter", "label": "Nominal diameter", "unit": "in" },
+      { "key": "height", "label": "Height", "unit": "in" },
+      { "key": "material", "label": "Material" }
+    ]
+  }
+]

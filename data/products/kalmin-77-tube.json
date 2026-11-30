@@ -1,0 +1,83 @@
+{
+  "id": "kalmin-77-tube",
+  "name": "KALMIN 77 insulating riser sleeve, tube",
+  "shortName": "KALMIN 77 tube sleeve",
+  "category": "riser-sleeves",
+  "brand": "KALMIN",
+  "manufacturer": "Foseco",
+  "trademarkNotice": "KALMIN is a trademark of the Foseco Group of Companies.",
+  "countryOfOrigin": "US",
+  "summary": "Straight cylindrical insulating riser sleeves, sold in factory-sealed cartons.",
+  "description": [
+    "KALMIN 77 tube sleeves are insulating riser sleeves with a straight cylindrical shape. Placed around the riser in a sand mold, they slow heat loss from the feed metal so the riser stays liquid longer and can feed shrinkage in the casting.",
+    "We sell genuine manufacturer stock in the original, labelled cartons. Each size below lists its manufacturer product code so you can match it to your own records or drawings."
+  ],
+  "uses": [
+    "Feeding steel, iron and non-ferrous castings in sand molds",
+    "Reducing riser size and improving casting yield",
+    "Long tubes can be cut to the height you need (cutting creates fiber dust: read the safety section first)"
+  ],
+  "common": {
+    "sleeveType": "Insulating",
+    "shape": "Tube (straight cylinder)",
+    "material": "Refractory ceramic fiber"
+  },
+  "variesBy": [
+    "diameter",
+    "height"
+  ],
+  "images": [],
+  "safety": {
+    "signalWord": "Warning",
+    "pictograms": [
+      "GHS08"
+    ],
+    "hazards": [
+      {
+        "code": "H351",
+        "text": "Suspected of causing cancer."
+      }
+    ],
+    "precautions": [
+      {
+        "code": "P202",
+        "text": "Do not handle until all safety precautions have been read and understood."
+      },
+      {
+        "code": "P281",
+        "text": "Use personal protective equipment as required."
+      },
+      {
+        "code": "P308+P313",
+        "text": "IF exposed or concerned: Get medical advice/attention."
+      },
+      {
+        "code": "P501",
+        "text": "Dispose of contents and container in accordance with all local, regional, national and international regulations."
+      }
+    ],
+    "notes": "For industrial use only. Keep out of reach of children.",
+    "sdsUrl": null
+  },
+  "variants": [
+    {
+      "sku": "K77-TUBE-3.5x12",
+      "mpn": "449340",
+      "sizeLabel": "3.5 × 12.0",
+      "attributes": {
+        "diameter": 3.5,
+        "height": 12.0
+      },
+      "pack": {
+        "quantity": 40,
+        "unit": "carton"
+      },
+      "price": null,
+      "availability": "InStock",
+      "gtin": null,
+      "weightLb": null,
+      "images": [],
+      "buyUrl": null
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "backyard-foundry-supplies",
+  "private": true,
+  "type": "module",
+  "description": "Static, SEO- and agent-friendly catalog site for foundry supplies.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node scripts/check.mjs",
+    "preview": "node build.mjs && node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
